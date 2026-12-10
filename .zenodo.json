@@ -3,7 +3,7 @@
     "resource_type": {
       "id": "publication-preprint"
     },
-    "title": "Strong 19- and 20-edge-coloring of graphs of maximum degree four and large girth",
+    "title": "Strong 18-, 19-, and 20-edge-coloring of graphs of maximum degree four and large girth",
     "creators": [
       {
         "person_or_org": {
@@ -57,14 +57,14 @@
       }
     ],
     "publisher": "Zenodo",
-    "publication_date": "2026-12-10",
-    "version": "1.0.0",
+    "publication_date": "2026-12-11",
+    "version": "2.0.0",
     "languages": [
       {
         "id": "eng"
       }
     ],
-    "description": "<p>Every finite simple graph of maximum degree at most four and girth at least 1959 has a strong 19-edge-coloring. At girth at least 903, every spanning two-factor of a quartic graph splits into an induced matching and three classes with 2-degenerate conflict graphs. Sharing the induced matching of cuts across two factors saves one color. Choosing cuts by the symmetric local lemma gives girth thresholds of 6121 for nineteen colors and 2450 for ten colors per factor.</p><p>At girth six, a counterexample to twenty colors would contain a five-chromatic residual with double-star load at most four and positive surplus in a four-color one-hole slide component. Nine- and thirteen-edge subsets of the incidence graph of the projective plane of order three give vertex-critical examples. The nine-edge example has 648 states, 912 transitions and 72 two-color cycles.</p>",
+    "description": "<p>Every finite simple graph of maximum degree at most four admits a strong edge-coloring with twenty colors at girth at least 21, nineteen at girth at least 27, and eighteen at girth at least 39. A balanced orientation couples the assignments of the two outgoing edges at each vertex. A degree identity and pointwise bounds on rooted branches give the probabilities needed in the symmetric Lovász local lemma. The two resulting conflict classes have degeneracies at most 9 and 9, 8 and 9, or 7 and 9, respectively.</p><p>In a quartic graph of girth at least 125, every prescribed spanning two-factor splits into two classes inducing 4-degenerate conflict graphs, so ten strong colors suffice on the factor. The sharp maximum numbers of conflicts among the twelve neighbors of a factor edge are 43, 26 and 15 at girth at least five, six and seven, respectively.</p><p>For every odd n ≥ 5 a quartic graph of girth n contains 2n − 1 edges inducing a five-vertex-critical conflict graph of clique number four and maximum double-star load four. In every component of the four-color one-hole slide graph, the number of moves minus the number of states and two-color cycles is at least 2/15 times the number of states.</p>",
     "subjects": [
       {
         "subject": "Strong edge-coloring"
@@ -76,7 +76,7 @@
         "subject": "Graph girth"
       },
       {
-        "subject": "Independent transversals"
+        "subject": "Graph degeneracy"
       },
       {
         "subject": "Lovász local lemma"
@@ -106,5 +106,11 @@
   "files": {
     "enabled": true,
     "default_preview": "strong_19_edge_coloring_high_girth_quartic.pdf"
+  },
+  "pids": {
+    "doi": {
+      "identifier": "10.5281/zenodo.25060156",
+      "provider": "datacite"
+    }
   }
 }

@@ -1,0 +1,824 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.10in,right=1.10in,top=.89in,bottom=.87in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!48!black,
+  pdftitle={Strong 19- and 20-edge-coloring of graphs of maximum degree four and large girth},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfkeywords={Strong edge-coloring, two-factors, graph girth, independent transversals, Lovasz local lemma},pdfdisplaydoctitle]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\chis}{\chi'_s}
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\definecolor{markred}{HTML}{9E453B}
+\definecolor{linkblue}{HTML}{265B81}
+\definecolor{ink}{HTML}{293439}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title{Strong 19- and 20-edge-coloring of graphs\\of maximum degree four and large girth}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+Every finite graph of maximum degree four and girth at least $1959$ admits a strong
+$19$-edge-coloring. At girth at least $903$, twenty colors suffice. In fact, every
+spanning two-factor of a quartic graph of this girth can be strongly colored
+with ten colors, with conflicts measured in the whole graph. Removing one induced matching splits the factor into three classes whose
+conflict graphs are $2$-degenerate. We obtain nineteen colors by choosing the same
+induced matching of cuts across two factors. The proof uses independent transversals
+and a local lemma for branching in a tree of short path segments. Using the local
+lemma for the cuts as well gives girth thresholds $6121$ and $2450$, respectively.
+At girth six we give a necessary condition for a counterexample to twenty colors
+and exhibit two small residual obstructions in the incidence graph of the projective
+plane of order three.
+\end{abstract}
+
+\section{Coloring two-factors}
+
+A strong edge-coloring partitions the edges of a finite simple graph $G$ into
+induced matchings. Its least number of colors is the strong chromatic index
+$\chis(G)=\chi(J)$, where $J=L(G)^2$. Two distinct edges conflict in $J$ if
+they meet or an edge of $G$ joins their endpoints. We always form $J$ before
+restricting its vertex set. A quartic graph is $4$-regular, and a spanning
+two-factor consists of disjoint cycles covering all vertices. Forests have infinite girth.
+
+The conjecture of Erd\H{o}s and Ne\v{s}et\v{r}il, posed in 1985, predicts
+$\chis(G)\le20$ at maximum degree four~\cite{EN}. The graph
+$C_5[\overline{K_2}]$, obtained by replacing each vertex of a five-cycle by
+an independent pair and joining consecutive pairs completely, has twenty
+pairwise conflicting edges. Chung, Gy\'arf\'as, Tuza and
+Trotter~\cite{CGTT} proved uniqueness up to isolated vertices among
+degree-four graphs with twenty edges all pairwise in conflict. For arbitrary
+graphs of maximum degree four, Hor\'ak~\cite{Horak} proved an upper bound of
+$23$, Cranston~\cite{Cranston} obtained $22$, and Huang, Santana and
+Yu~\cite{HSY} obtained $21$. For sufficiently large maximum degree $\Delta$,
+Molloy and Reed~\cite{MR} broke the coefficient $2$ in the quadratic upper
+bound. Subsequent bounds include $1.93\Delta^2$, $1.835\Delta^2$ and
+$1.772\Delta^2$~\cite{BJ,BPP,HdVK}.
+
+The closest result at fixed degree is Mao's October 2026 online
+archive~\cite{Mao}. For $\Delta\le4$ it gives twenty colors at girth $41$ for
+graphs admitting a proper four-edge-coloring (in particular, Class~1 graphs),
+and at girth $5710$ in general. Mao contracts the edges of a matching and uses
+Kostochka's theorem that graphs of maximum degree at most six and girth at
+least $21$ are five-colorable~\cite{Kostochka}. The same archive asks whether
+the edges of \emph{every} spanning two-factor of a quartic graph of girth at
+least five admit ten colors. An odd cycle in a prescribed factor prevents its
+decomposition into two matchings. Our first theorem answers the question at
+large girth.
+
+\begin{theorem}\label{thm:factor}
+Let $G$ be quartic of girth at least $903$. For every spanning two-factor $F$,
+there is a partition
+\[
+ E(F)=R\sqcup M_0\sqcup M_1\sqcup M_2
+\]
+in which $R$ is an induced matching in $G$ and each $J[M_a]$ is
+$2$-degenerate and hence $3$-choosable. In particular $\chi(J[E(F)])\le10$. Every graph of maximum
+degree at most four and girth at least $903$ satisfies $\chis(G)\le20$.
+Both conclusions have a proof using the local lemma alone for the probabilistic
+choices at girth at least $2450$.
+\end{theorem}
+
+\begin{theorem}\label{thm:shared}
+Every graph of maximum degree at most four and girth at least $1959$ admits
+a partition of its edges into an induced matching and six classes whose
+conflict graphs are $2$-degenerate. For any prescribed two-factorization
+of a quartic graph, three classes can be taken in each factor. In particular $\chis(G)\le19$.
+The local-lemma construction alone gives the same conclusions at girth at least
+$6121$.
+\end{theorem}
+
+Here $2$-degenerate means that every nonempty subgraph has a vertex of degree
+at most two. Reversing a sequence of such deletions colors the class from
+arbitrary lists of size three. The common cut color in Theorem~\ref{thm:shared}
+is what saves the twentieth color.
+
+Two local counts help explain the choice of a two-factor. In a quartic graph
+of girth at least six, assign twenty colors independently and uniformly to
+$V(J)$ and erase every site that conflicts with a site of its color. If the
+surviving neighbors of a fixed site have size $t$ and use $k$ colors, greedy
+completion at a hole of degree $24$ asks for $t-k\ge5$. At the fixed site the
+unconditional expectation satisfies
+\begin{equation}\label{eq:oneshot}
+ \EE(t-k)\le \frac{189}{20}\left(\frac{19}{20}\right)^{24}<3<5.
+\end{equation}
+In a quartic graph of girth at least five, let a proper five-edge-coloring
+have matchings $N_i$ and missing color $m(v)$ at $v$. Their vertex-weighted
+mean conflict degree is
+\begin{equation}\label{eq:mean}
+ \frac{\sum_i 2|E(J[N_i])|}{\sum_i |N_i|}
+ =4+\frac{|\{uv\in E(G):m(u)=m(v)\}|}{|V(G)|},
+\end{equation}
+which can be arbitrarily close to six. Section~\ref{sec:local} proves both
+counts. For the factor construction we bound the probability of three
+branches of the same symbol growing from a specified edge.
+
+\section{Cuts and contraction}\label{sec:cuts}
+
+We give the selection tools, including proofs to make the constants explicit.
+In a graph partitioned into parts, an independent transversal contains one
+vertex from each part.
+
+\paragraph{Independent transversals.}
+Haxell's theorem~\cite{Haxell} gives an independent transversal if every
+part has at least $2D$ vertices and the graph of edges between parts has
+maximum degree at most $D$. Here is the short augmentation argument
+(cf.~\cite{King}). Discard edges inside parts. The case $D=0$ for nonempty
+parts is immediate. Otherwise choose a counterexample with a minimum number
+of parts, distinguish a part $P$, and let a representative set be an
+independent transversal of the other parts. Such sets exist by minimality.
+
+Choose $x_1\in P$ and a representative set minimizing the number of
+its members adjacent to $x_1$. Let $Y_1$ be those neighbors. This set of neighbors is nonempty, since otherwise
+$x_1$ completes the transversal. Suppose $x_1,\ldots,x_j$ have been chosen,
+with fixed nonempty, pairwise disjoint neighbor sets $Y_1,\ldots,Y_j$ in
+some representative set. At each step the new neighbor count was minimized
+subject to all the earlier neighbor sets staying fixed.
+Put~\mbox{$X=\{x_1,\ldots,x_j\}$ and $Y=\bigcup_iY_i$}.
+The $|Y|$ parts met by $Y$, together with $P$, contain
+at least $2D(|Y|+1)$ vertices. At most $D(|X|+|Y|)\le2D|Y|$ vertices have
+a neighbor in $X\cup Y$. Choose $x_{j+1}$ in these parts with no such neighbor
+and minimize its neighbor count over the representative sets still allowed.
+Its neighbor set is disjoint from $Y$. If it were empty, we could add
+$x_{j+1}$ when it lies in $P$. Otherwise it could replace the representative
+$y\in Y_i$ of its part. This keeps all neighbor sets before $i$ fixed and
+strictly reduces the $i$th, since $x_{j+1}$ misses $X$. Both alternatives are
+impossible. The new neighbor set is nonempty, and the construction would
+increase $|Y|$ indefinitely in a finite graph. This proves the assertion.
+
+\paragraph{A symmetric local lemma.}
+Suppose each of finitely many events is determined by a set of independent
+variables, has probability at most $p$, and shares variables with at most
+$d$ other events. If $3p(d+1)\le1$, all events can be avoided
+simultaneously~\cite{EL}. For $d=0$ this follows by independence. For
+$d\ge1$ put $x=1/(d+1)$. Since $(1+1/d)^d\le\sum_{k\ge0}1/k!<3$, we have
+$p\le x(1-x)^d$. Induct on $|S|$ to show that the conditional probability
+of an event $A$, given avoidance of a set $S$ of other events, is at most
+$x$. Smaller-set bounds give positivity of the conditioning event by exposing
+$S$ one event at a time. Split $S$ into its $r$ members overlapping $A$ and
+the rest $W$. For $r=0$ use joint independence from $W$. For $r>0$ the numerator
+is bounded by $\Pr(A\mid\text{avoid }W)=\Pr(A)$, and the conditional
+probability of avoiding the $r$ members given avoidance of $W$ is at least
+$(1-x)^r$ by the induction hypothesis. The ratio is at most $x$, including
+the initial case $S=\varnothing$. Exposing all events gives the claim.
+
+\paragraph{The blocks.}
+Orient the cycles of a two-factor. A cycle of length $n$ can be divided into
+consecutive edge blocks of sizes in $[s,s+b]$ whenever
+\begin{equation}\label{eq:block}
+ n\ge s\left\lceil\frac{s-1}{b}\right\rceil .
+\end{equation}
+Indeed, writing $n=qs+r$ with $0\le r<s$, we can distribute the $r$ extra
+edges among $q$ blocks with capacity $b$ each. We select one edge, a
+\emph{mark}, in every block. For a single factor, each factor edge has at most
+four other factor edges within cyclic distance two. Two or more of these lie
+in its own block when the block has size at least three. Through the four
+complementary edges at its endpoints it sees at most eight further factor
+edges, two at each far endpoint. The cross-block degree is at most $2+8=10$.
+Haxell's theorem gives pairwise nonconflicting marks for sizes $20,21$ as
+soon as $n\ge380$.
+
+Alternatively, choose one uniform mark independently per block. A specified
+cross-block conflicting pair is chosen with probability at most $s^{-2}$.
+A block of size $m$ occurs in at most $8m+6$ such pairs. Through complementary
+edges the bound is $8m$, and cyclic distance at most two contributes at most
+three pairs across each end. For sizes $50,51$ we have $8m+6\le414$.
+The variables of a pair are its two blocks, so the number of overlapping
+pair events including itself is at most $828$. We have $3\cdot828=2484\le50^2$
+and~\eqref{eq:block} gives $n\ge2450$.
+
+For two edge-disjoint spanning two-factors, make the choices over the blocks
+of \emph{both} factors at once. The full conflict degree is at most
+$6+6\cdot3=24$. In a block of at least three edges, at least two cyclic
+neighbors of each edge are internal. The cross-block maximum degree is at
+most $22$, so sizes $44,45$ suffice for Haxell's theorem when $n\ge1892$.
+For the local lemma take sizes $125,126,127,128$. In a block of size $m\ge5$,
+the endpoints, their two immediate successors toward the interior, and the
+remaining $m-4$ edges have at least two, three, and four internal conflicts,
+respectively. The number of incident cross-block pairs is at most
+\[
+ 2\cdot22+2\cdot21+(m-4)20=20m+6\le2566 .
+\]
+Thus $d+1\le5132$ and $3\cdot5132=15396\le125^2$. Here
+$125\lceil124/3\rceil=5250$ suffices for the partition. In both cases the
+shared marks form an induced matching.
+
+\paragraph{The quotient.}
+Fix one factor $F$ and its marks $R_F$. Let $S$ run through the path
+components of $F-R_F$, called segments. Every vertex belongs to one segment.
+The two marks bounding a segment have at least two intervening edges since
+they do not conflict. Only a suffix and a prefix of two consecutive blocks
+can intervene. If the largest block has $s+b$ edges, then
+\begin{equation}\label{eq:length}
+ 2\le |E(S)|\le L=2(s+b-1),\qquad |V(S)|\le L+1.
+\end{equation}
+Contract each segment, deleting its path edges. In the quotient multigraph
+$B$, color the marks red and all edges outside $F$ blue, including any marks
+of the other factor. Each segment has two red incidences and at most
+$\delta=2(L+1)$ blue incidences.
+
+A quotient cycle of length $k$ lifts by joining its two attachments in each
+segment along the unique segment path, possibly of length zero. The result is
+a simple cycle of length at most $k(L+1)$ because each segment is visited
+once. The same lift works for a loop ($k=1$) or two parallel edges ($k=2$),
+since connectors are distinct from internal edges and $G$ is simple. Hence
+\begin{equation}\label{eq:lift}
+ \girth(G)\ge(2h+4)(L+1)+1
+ \quad\Longrightarrow\quad B\text{ is simple and }\girth(B)\ge2h+5 .
+\end{equation}
+
+\section{Phases and branching}\label{sec:phases}
+
+A periodic word $0,1,2,0,1,2,\ldots$ on a segment separates all conflicts at
+cyclic distance one or two within it. Its three possible phases give just
+enough freedom to meet the constraints at both ends. We choose the phases
+in three layers so that the random choices read by a phase stay close to its
+segment in the red graph. Figure~\ref{fig:construction} shows why proximity
+in the blue graph then gives independence.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=.94cm,y=.82cm,font=\small,
+  factor/.style={draw=ink,line width=1.05pt},
+  rededge/.style={draw=markred,densely dashed,line width=1.15pt},
+  blueedge/.style={draw=linkblue,line width=1.05pt},
+  vertex/.style={circle,draw=ink,fill=white,inner sep=1.6pt,line width=.65pt},
+  phase/.style={circle,draw=markred,fill=white,inner sep=1.8pt,font=\footnotesize},
+  head/.style={anchor=west,font=\small\bfseries,text=ink}]
+\node[head] at (0,6.22) {(a) A cut in a factor cycle};
+\draw[factor] (.25,5.27)--(2.35,5.27) (3.20,5.27)--(5.30,5.27);
+\draw[rededge] (2.35,5.27)--(3.20,5.27);
+\draw[blueedge] (3.90,5.27)--(4.36,4.40);
+\draw[factor] (3.66,4.40)--(5.06,4.40);
+\foreach \x in {.25,.95,1.65,2.35,3.20,3.90,4.60,5.30}
+  \node[vertex] at (\x,5.27) {};
+\foreach \x in {3.66,4.36,5.06} \node[vertex] at (\x,4.40) {};
+\foreach \x/\a in {.60/0,1.30/1,2.00/2,3.55/1,4.25/2,4.95/0}
+  \node[above,font=\footnotesize] at (\x,5.27) {$\a$};
+\node[above,text=markred,font=\footnotesize] at (2.775,5.32) {mark};
+\node[below] at (1.3,5.15) {$S$};
+\node[below] at (5.3,5.15) {$S'$};
+\node[right] at (5.1,4.40) {$U$};
+\node[head] at (7.1,6.22) {(b) After contraction};
+\draw[rededge] (7.8,5.27)--(10.3,5.27);
+\draw[blueedge] (10.3,5.27)--(12.4,4.4);
+\node[vertex,label=above:$S$] at (7.8,5.27) {};
+\node[vertex,label=above:$S'$] at (10.3,5.27) {};
+\node[vertex,label=right:$U$] at (12.4,4.4) {};
+\node[below,text=markred,font=\footnotesize] at (9.05,5.25) {cut edge};
+\node[above,text=linkblue,font=\footnotesize] at (11.84,4.95) {blue connector};
+\draw[gray!38] (.04,3.89)--(13.9,3.89);
+\node[head] at (0,3.43) {(c) Disjoint red dependencies};
+\fill[markred!7,rounded corners=4pt] (.03,1.75) rectangle (2.45,2.55);
+\fill[markred!7,rounded corners=4pt] (4.20,1.75) rectangle (6.63,2.55);
+\draw[rededge] (.39,2.15)--(2.12,2.15) (4.53,2.15)--(6.26,2.15);
+\draw[blueedge] (2.12,2.15)--(4.53,2.15);
+\foreach \x/\a in {.39/1,1.255/2,2.12/3,4.53/3,5.395/2,6.26/1}
+  \node[phase] at (\x,2.15) {$\a$};
+\node[above,font=\footnotesize] at (3.32,2.16) {blue path};
+\node[below,font=\footnotesize] at (3.32,1.65) {Numbers are processing layers.};
+\node[head] at (7.1,3.43) {(d) A witness of depth two};
+\coordinate (r) at (10.58,2.79);
+\foreach \i/\x in {1/8.49,2/10.58,3/12.67} {
+  \draw[blueedge] (r)--(\x,1.86);
+  \foreach \a in {-.53,.53}{
+    \draw[blueedge] (\x,1.86)--({\x+\a},.99);
+    \node[vertex] at ({\x+\a},.99) {};}
+  \node[vertex] at (\x,1.86) {};}
+\node[vertex,fill=linkblue] at (r) {};
+\node[right,font=\footnotesize] at (10.76,2.83) {root};
+\end{tikzpicture}
+\caption{A window in the factor and its quotient. The two symbols flanking
+the mark differ. Each shaded region shows a possible decreasing red chain
+read by a phase. Distinct segments in a blue radius-$h$ tree read disjoint
+sets of permutations. The witness uses three blue branches at the root and
+two at every later internal vertex.}\label{fig:construction}
+\end{figure}
+
+\paragraph{The phase distribution.}
+In each oriented segment $S$ give edge $i$ symbol $i+\phi_S$ in $\Z/3\Z$,
+numbering from zero. The symbols flanking each mark must differ. Specifying
+the phase at either end of a red edge thus forbids exactly one value at the
+other end. Fix a proper coloring of the red graph by layers $1,2,3$, using
+greedy coloring at degree two.
+
+Independently draw a uniform permutation $\pi_S$ of the phases at each $S$. Process the layers
+in increasing order. At $S$ use the first phase in $\pi_S$ allowed by all
+earlier red neighbors. There are at most two exclusions. Each constraint is
+enforced at its later end.
+
+Adding one to every entry of every permutation adds one to every selected
+phase, by induction on the layers. This transformation preserves the joint
+law of the permutations, so each $\phi_S$ is uniform. Moreover, it reads
+permutations only within red distance two of $S$, since a chain of strictly
+decreasing layers has at most two edges.
+
+Take the ball $T$ of blue radius $h$ about any segment, with just its blue
+edges. Under~\eqref{eq:lift} it is a tree, since any edge outside its
+breadth-first tree would close a cycle of length at most $2h+1$. Two
+distinct vertices of $T$ are joined by a blue path of length at most $2h$.
+If their red radius-two balls met, they would also have a red path of length
+at most four. The paths are edge-disjoint, so their union contains a cycle
+of length at most $2h+4$. Thus the permutation sets read at the vertices of
+$T$ are pairwise disjoint. The phases throughout $T$ are consequently mutually
+independent. Conditioning on the root phase leaves the other phases
+independent and uniform.
+
+\paragraph{Growing a witness.}
+Let $M_a$ be the edges of symbol $a$ and $Q_a=J[M_a]$. No two edges of $M_a$
+are within distance two along $F$. Inside a segment this follows from the
+periodic word, and across a mark the only such pair consists of its two
+flanking edges. Consequently a conflict in $Q_a$ requires a blue connector,
+an edge joining the two physical edges. A physical vertex is incident to at
+most one edge of a given symbol. Each edge of $M_a$ has four candidate
+connectors at its two endpoints. They go to distinct other segments by
+simplicity of $B$, and each gives at most one neighbor in $Q_a$. At a fixed
+vertex of a segment of uniform phase, the probability of a hit by symbol $a$
+is at most $2/3$, since there are at most two incident segment edges and
+their indices are consecutive.
+
+For an unmarked edge $e$ of root segment $S_0$, let $A_e^{(h)}$ be the event
+that its own symbol can be followed down the blue tree for $h$ generations,
+using three distinct child connectors at the root and two at each subsequent
+internal edge. Each connector must hit a same-symbol edge at its far end,
+which is then uniquely determined. If a nonempty subgraph of some $Q_a$ has
+minimum degree at least three, take any of its vertices $e$. It has three
+different child segments available. At a vertex of depth $1\le r<h$, at
+least two neighbors remain after excluding its parent. Their connectors lead
+to children because the blue ball is a tree and a segment has just one
+connector to its parent. Distinct branches occupy disjoint subtrees.
+Induction gives $A_e^{(h)}$.
+
+Condition on $\phi_{S_0}$, fixing the target symbol. For a specified
+forward connector let $p_j$ bound the probability of a hit that supports
+$j$ more binary generations, whenever these fit in the ball. We may take
+\begin{equation}\label{eq:rec}
+ p_0=\tfrac23,\qquad p_{j+1}=f(p_j),\qquad
+ f(z)=\tfrac23(3z^2-2z^3).
+\end{equation}
+Indeed, condition on the phase of the target segment. When it gives a hit,
+the hit edge has at most three unused connectors. They point into disjoint
+subtrees with independent phases. For each admissible target phase the
+forward successes therefore have probabilities bounded by $p_j$ and are
+independent. The probability of at least two successes is at most
+$3p_j^2(1-p_j)+p_j^3$, by monotonicity in each trial probability, counting
+a missing trial as a failure. Multiplication by the hit probability proves
+\eqref{eq:rec}. At the root choose a triple among four connectors. Their
+branches are conditionally independent. Averaging the uniform conditional
+bound over the root phase gives
+\begin{equation}\label{eq:root}
+ \Pr(A_e^{(h)})\le\binom43 p_{h-1}^3=4p_{h-1}^3 .
+\end{equation}
+
+\paragraph{Simultaneous avoidance.}
+Fix the marks and red layers. A blue ball of radius $h$ has at most
+\[
+ b_\delta(h)=1+\delta\sum_{i=0}^{h-1}(\delta-1)^i
+\]
+vertices. If events at $S_0,S'_0$ share a permutation, some segments $U,U'$
+within blue distance $h$ of the respective roots are at red distance at
+most four, via that permutation's segment. A red radius-four ball has at
+most nine vertices. Counting the successive choices of $U,U',S'_0$ and a
+root edge in $S'_0$ gives
+\begin{equation}\label{eq:depend}
+ d+1\le 9L\,b_\delta(h)^2 .
+\end{equation}
+This counts each potential event by its root edge. Its symbol is determined
+inside the event, so there is no extra factor of three.
+
+Write $K=12p_{h-1}^3\,9L b_\delta(h)^2$. The following table collects the
+block threshold~\eqref{eq:block}, the contraction threshold~\eqref{eq:lift},
+and a strict upper bound for $K$.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Cut selection & Sizes & $L$ & $h$ & $\delta$ & Blocks & Lift & Bound on $K$\\
+\midrule
+One factor, transversal & $20$--$21$ & 40 & 9 & 82 & 380 & 903 & $4.5\cdot10^{-12}$\\
+One factor, local lemma & $50$--$51$ &100 & 9 &202 &2450 &2223 & $1.4\cdot10^{-4}$\\
+Both, transversal       & $44$--$45$ & 88 & 9 &178 &1892 &1959 & $1.23\cdot10^{-5}$\\
+Both, local lemma       & $125$--$128$ &254 &10 &510 &5250 &6121 & $6.6\cdot10^{-40}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For a short rational check of the last column, $f$ is increasing on
+$[0,1]$. Starting with $u_0=2/3$, the four upper bounds
+\[
+ u_2=\frac{3271609}{10^7},\quad
+ u_4=\frac{4977892}{10^8},\quad
+ u_6=\frac{4576868}{10^{11}},\quad
+ u_8=\frac{3510242}{10^{23}}
+\]
+satisfy $f(f(u_{i-2}))\le u_i$ by substitution. Use $u_8$ in the first three
+rows and $2u_8^2$ in the last, since $p_9=f(p_8)\le2p_8^2$. Direct iteration
+gives $p_8\simeq3.51018\cdot10^{-17}$ and $K\simeq1.22245\cdot10^{-5}$
+in the shared transversal row. The first three rows require quotient girth
+$23$, and the last requires $25$. Their lift thresholds are respectively
+$22\cdot41+1$, $22\cdot101+1$, $22\cdot89+1$ and $24\cdot255+1$.
+
+In each row $K<1$. The local lemma applied to~\eqref{eq:root}
+and~\eqref{eq:depend} supplies phases avoiding all $A_e^{(h)}$. Every
+nonempty subgraph of each $Q_a$ consequently has a vertex of degree at most
+two. This proves the claimed degeneracy and three-choosability.
+
+\paragraph{Coloring the factors.}
+For a prescribed factor, use one color on the marks and a disjoint triple
+on each of the three symbol classes. This proves the factor assertion of
+Theorem~\ref{thm:factor} with the larger of the block and lift thresholds
+in its row.
+
+For clarity we give the quartic case of Petersen's factorization~\cite{Petersen}.
+Repeatedly remove a cycle from a nonempty even graph, possible since every
+nonisolated component has minimum degree at least two. Orient the removed
+cycles cyclically. At each quartic vertex two edges enter and two leave. Join
+the out-copy of each tail to the in-copy of its head. The resulting bipartite
+graph is $2$-regular. Label its edges alternately on every even cycle. Each
+label gives exactly one incoming and one outgoing edge at each original
+vertex, hence a spanning two-factor. Applying the single-factor assertion to
+both factors with disjoint palettes gives twenty colors. With the shared
+marks $R=R_1\sqcup R_2$ use color $19$ on $R$, colors $1,\ldots,9$ on
+$E(F_1)\setminus R_1$ and colors $10,\ldots,18$ on $E(F_2)\setminus R_2$.
+Once $R$ is fixed the two phase constructions can be made separately.
+This proves Theorem~\ref{thm:shared} for quartic graphs.
+
+\paragraph{Preserving girth.}
+Fix an integer $g\ge3$. We embed any finite simple graph of maximum degree
+at most four and girth at least $g$ as an induced subgraph of a quartic graph
+of girth at least $g$. First construct a simple
+$k$-regular auxiliary graph of girth at least $g$ for any $k\ge1$. Start
+with $K_{k+1}$. From a current graph $X$ form a cover on
+$V(X)\times\mathbb F_2^{E(X)}$ by joining $(u,z)$ to
+$(v,z+\mathbf e_f)$ above each edge $f=uv$, where $\mathbf e_f$ is its unit
+vector. Degrees are preserved. A simple cycle upstairs projects to a
+cyclically nonbacktracking closed walk because the projection is bijective
+on incident edges. If $X$ has finite girth $g_0$, such a walk of length at
+most $g_0$ must traverse a simple $g_0$-cycle. A shortest positive interval
+between repeated vertices gives a cycle, so it accounts for the whole walk.
+Its traversal changes the coordinate of each traversed edge once, so it
+cannot close upstairs. Thus each iteration increases the girth until the
+required bound holds.
+
+Now set $k=\sum_{v\in V(G)}(4-d_G(v))$. If $k=0$ there is nothing to add.
+Otherwise take one copy of $G$ per auxiliary vertex. Within each copy biject
+its $k$ missing incidences to the incident auxiliary edges. Each auxiliary
+edge joins the two vertices assigned to it in its endpoint copies.
+The graph is simple and quartic. A cycle using a new edge projects after
+suppressing the within-copy paths to a nonempty closed trail of distinct
+auxiliary edges. The trail contains a cycle, so the original cycle has
+length at least $g$. Restriction to one copy preserves every required
+conflict and cannot increase degeneracy. This finishes both theorems.
+
+\section{Four active colors at girth six}\label{sec:local}
+
+At smaller girth the blue branches can meet. A different necessary condition
+for a counterexample comes from moving one uncolored site, or \emph{hole},
+and freezing sixteen colors. A state on a graph $H$ consists of a hole $x$
+and a proper coloring of $H-x$. If a color occurs exactly once on $N_H(x)$,
+slide it from that neighbor into $x$, leaving its old site vacant. In a
+component of the state graph let $V,E,F_2$ denote the numbers of states,
+undirected transitions and undirected cycles using exactly two slide colors.
+Write $d_D(v)$ for the number of edges of $D$ at $v$.
+
+\begin{proposition}\label{prop:slice}
+Let $G$ have maximum degree at most four, girth $g\ge6$ and $\chis(G)>20$.
+There is a set $D\subseteq E(G)$ such that $J[D]$ is $K_5$-free and
+$5$-chromatic, and for every $uv\in E(G)$,
+\begin{equation}\label{eq:load}
+ d_D(u)+d_D(v)-\ind_{uv\in D}\le4 .
+\end{equation}
+Its four-color one-hole slide graph has a component satisfying
+\[
+ E-V-F_2\ \ge\
+ \begin{cases}
+ (687/16150)V & \text{if }g=6,\\
+ (27/323)V & \text{if }g\ge7 .
+ \end{cases}
+\]
+Deletion of any hole visited by that component leaves a four-colorable graph.
+More generally, any $D$ satisfying~\eqref{eq:load} with $\chi(J[D])>4$
+has $2|D|\ge g$.
+\end{proposition}
+
+\paragraph{The edge neighborhood.}
+Root the physical graph at an edge $x=vw$. In the quartic case there are
+three other edges at each endpoint, called central edges. Each has three
+outer edges at its far endpoint. At girth at least six these branches together with $x$ form a tree
+with $26$ distinct vertices, since identification in its two levels would
+give a cycle of length at most five. Every edge incident to a nonleaf is
+accounted for. Extra edges between leaves can only join opposite sides,
+since a same-side join gives a cycle of length at most five. Each opposite
+join gives one six-cycle through $x$, and every such cycle arises in this
+way. For smaller degrees the same picture has some branches missing.
+
+In $J[N_J(x)]$ the central edges form a clique. Each outer triple is a
+clique whose members see precisely the three same-side central edges
+among the central edges. In the quartic case these adjacencies give
+$\binom62+6\binom32+18\cdot3=87$ edges. Each extra leaf join contributes
+one more conflict. Between any fixed pair of opposite outer triples these
+joins form a matching, since two joins from one leaf to siblings give a
+physical four-cycle. An extra conflict lies in no neighborhood triangle.
+There is no common central neighbor, and a common outer neighbor would
+have to be a sibling on one side, violating the matching property.
+Therefore every four-clique in the neighborhood is contained either in the
+central six or in one outer triple together with its three same-side
+central edges. There are at most $7\binom64=105$ four-cliques. In particular
+every five-clique of $J$ lies in the double star of a physical edge. Apply
+the classification with any of the five as root and add it back. In the
+central case the center edge is $x$, and in the outer case it is the edge
+leading to that triple. Conversely every double star is a conflict clique.
+This proves the equivalence of $K_5$-freeness on $D$ and~\eqref{eq:load}.
+
+For~\eqref{eq:oneshot}, $m$ surviving occurrences of a color save
+$m-1\le\binom m2$ when $m\ge1$. Conflicting pairs cannot both survive with
+the same color. There are at most $\binom{24}2-87=189$ remaining pairs.
+For one such pair, its colors agree with probability $1/20$, and all
+vertices in the union of its open neighborhoods must avoid that color.
+This union excludes the pair and has size at least $24$. This proves
+the expectation bound. The greedy requirement at an uncolored site is
+$20-k\ge(24-t)+1$. For~\eqref{eq:mean}, a physical connector $uv$ pairs
+edges of the same matching for each color other than its own present at
+both ends. It gives three pairs when $m(u)=m(v)$ and two otherwise.
+A matching conflict has a unique connector since two would make a triangle
+or a four-cycle. Sum over the $2|V(G)|$ connectors and multiply by
+$2/|E(G)|$. For example, alternate two colors around each of the two
+factors in a quartic bipartite graph, using disjoint palettes, and recolor
+one edge with a fifth color. Only the six edges leaving its endpoint pair
+have unequal misses. The mean is $6-6/|V(G)|$, even when all five matchings
+are nonempty. Disjoint copies of the incidence graph below give arbitrarily
+large examples.
+
+\paragraph{Two-color cycles.}
+Choose an inclusion-minimal vertex set of $J$ inducing a graph $H$ of
+chromatic number greater than $20$. It has chromatic number $21$ since
+deleting any vertex allows a twenty-coloring. Fix any connected component
+$T_0$ of its twenty-color one-hole state graph. All twenty colors occur
+at the neighbors of each hole, since a missing color would complete the
+coloring. If $U$ is the set of neighbors with singleton colors there and
+$u=|U|$, then $u+2(20-u)\le d_H(x)\le24$, so $16\le u\le20$. Each singleton
+gives one slide. Its reverse is legal because the vacated site had no
+neighbor of its own color before the slide.
+
+For two specified colors retain only their slides. The state graph now
+has maximum degree two. On a cycle of states fix the set of sites occupied
+by these colors together with the hole. It is invariant during the cycle.
+At each visited hole there are exactly two neighbors in the subgraph of $H$
+induced by this set, one of each color. A nonbacktracking traversal exits
+through the other neighbor after every arrival. All visited sites have
+degree two in the invariant graph and both neighbors are visited. They
+therefore comprise an entire chordless cycle component of some length
+$\ell$. Away from the hole the two colors alternate along a path whose ends
+have different colors, so $\ell$ is odd. One lap restores the hole and
+interchanges the two colors on the occupied sites of this component. A
+second lap restores the state. Its state cycle thus has length $2\ell$.
+At a state on such a cycle its two slide neighbors are adjacent exactly
+when $\ell=3$. The reciprocal state-cycle length is at most $1/6$ for two
+adjacent slide neighbors and at most $1/10$ for two nonadjacent ones.
+
+\paragraph{Averaging the slice.}
+Choose a uniform four-subset $P$ of the twenty colors and retain just the
+$P$-slides in $T_0$. In each component let $D$ consist of the hole and all
+sites with colors in $P$.
+
+Both $D$ and its exterior coloring stay fixed. The exterior uses disjoint
+colors, so every slide on $H[D]=J[D]$ extends uniquely with this exterior.
+The states in the component therefore form a whole four-color slide component.
+
+At a state let $t=|E(H[U])|$ and let $c$ of its $u$ sites be central. An
+outer site sees at most $\min(c,3)$ central sites, two siblings, and at most
+three opposite outer sites. At girth at least seven it sees no opposite
+outer site. Counting outer--outer adjacencies with weight one half gives
+\begin{align}
+ t&\le \binom c2+\bigl(\min(c,3)+\tfrac52\bigr)(u-c)
+       \le (11u-27)/2 &&(g\ge6),\label{eq:t6}\\
+ t&\le \binom c2+\bigl(\min(c,3)+1\bigr)(u-c)
+       \le 4u-9 &&(g\ge7).\label{eq:t7}
+\end{align}
+For both middle expressions the successive differences for $c=0,1,2$ are
+positive when $u\ge16$. On $3\le c\le6$ each expression is convex in $c$,
+so its maximum is at $3$ or $6$. Substitution gives the displayed bounds.
+
+Give a state half its retained degree minus one, and subtract $1/\ell'$
+for each two-color state cycle of length $\ell'$ through it. The sum over
+a component equals $E-V-F_2$. A singleton survives the palette choice with
+probability $4/20$. A given pair of colors is active with probability
+$\binom42/\binom{20}2=3/95$. For any fixed pair there is at most one cycle
+through the state. The reciprocal-length bounds above give an expected
+weight of at least
+\begin{equation}\label{eq:weight}
+ \frac{u}{10}-1-\frac3{95}
+ \left(\frac{t}{6}+\frac{\binom u2-t}{10}\right)
+ =\frac{u}{10}-1-\frac3{95}
+ \left(\frac{\binom u2}{10}+\frac{t}{15}\right).
+\end{equation}
+Substituting~\eqref{eq:t6} or~\eqref{eq:t7} yields a concave quadratic in
+$u$. Its endpoint values at $16,20$ are $61/950,187/950$ for girth six
+and $2/19,119/475$ for girth at least seven.
+
+Discard entire components with a five-clique in $J[D]$. At any state in one
+of them this clique must contain the hole, because all other sites are
+four-colored. The other four vertices form a four-clique in the hole
+neighborhood with distinct colors specifying $P$. Hence the probability of
+discarding a given state is at most $105/\binom{20}4=7/323$. Its discarded
+weight is at most one, since the retained degree is at most four. The
+expected total weight remaining is therefore at least $\alpha |V(T_0)|$,
+where
+\[
+ \alpha=\frac{61}{950}-\frac7{323}=\frac{687}{16150}
+ \quad\text{or}\quad
+ \alpha=\frac2{19}-\frac7{323}=\frac{27}{323},
+\]
+respectively. Some palette attains at least this lower bound. Its surviving
+components have at most $|V(T_0)|$ states in total, so at least one has
+$E-V-F_2\ge\alpha V$. In this component a four-coloring of $J[D]$ would
+extend over the frozen exterior to color $H$ with twenty colors. Giving the hole a fifth
+color suffices, and deleting any visited hole exhibits a
+four-coloring. The double-star assertion follows from the clique description.
+
+\paragraph{Peeling a forest.}
+The graph induced in $G$ by the endpoints of $D$ retains all conflicts on
+$D$. If it is a forest, root its trees and consider any nonempty subset of
+the remaining edges of $D$. Pick $uv$ with child $v$ as deep as possible
+and parent $u$. Any remaining edge conflicting with $uv$ must be incident
+to $u$ or to the parent of $u$, if it exists. An edge farther down through
+$v$, or through a sibling of $v$ without using $u$, would have a deeper
+child endpoint. The appropriate double star, including $uv$, contains at
+most four remaining edges by~\eqref{eq:load}. When $u$ is a root use
+$d_G(u)\le4$. Peeling this way proves $3$-degeneracy and four-colorability.
+Consequently if $J[D]$ needs five colors its endpoint graph contains a cycle,
+whose length is between $g$ and $2|D|$. This completes
+Proposition~\ref{prop:slice}.
+
+\paragraph{Two explicit witnesses.}
+Use two copies of the thirteen nonzero triples over $\mathbb F_3$ normalized
+to have first nonzero coordinate $1$, in lexicographic order. Number points
+$0,\ldots,12$ and lines $13,\ldots,25$ in this order. Incidence is
+orthogonality. Each point lies on four lines and conversely, since a
+two-dimensional subspace has $(3^2-1)/2$ projective points. Two points
+determine one line, and three noncollinear points give a six-cycle. The
+Levi graph of $\mathrm{PG}(2,3)$ is therefore quartic on $26$ vertices and
+$52$ edges, of girth six. Its edge-rooted tree exhausts the $26$ vertices. The nine leaves on
+each side have three unused incidences each, giving $27$ extra conflicts
+and $|E(J[N_J(x)])|=87+27=114$ at every edge $x$. Number incident pairs
+$(i,j)$ lexicographically starting from zero. Consider
+\[
+\begin{aligned}
+ D_9&=\{18,27,28,31,36,37,39,47,49\},\\
+ D_{13}&=\{17,23,25,27,28,35,38,42,43,45,47,48,50\}.
+\end{aligned}
+\]
+The endpoint pairs for $D_9$ in order are
+$(4,15)$, $(6,24)$, $(7,13)$, $(7,25)$, $(9,15)$, $(9,18)$, $(9,23)$,
+$(11,24)$ and $(12,18)$. Both induced conflict graphs are $5$-vertex-critical.
+The table gives their maximum double-star load, clique number, numbers $C_k$
+of labeled proper $k$-colorings and the range of $C_4$ after one vertex deletion.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Set & Load & $\omega$ & $C_4$ & $C_5$ & $C_4$ after deletion\\
+\midrule
+$D_9$    &4&4&0&3240 &48--120\\
+$D_{13}$ &3&3&0&54360&24--408\\
+\bottomrule
+\end{tabular}
+\end{center}
+Deleting the following conflicts gives spanning subgraphs that are
+$5$-critical with respect to all proper subgraphs. Pairs use the same edge
+numbering.
+\[
+\begin{aligned}
+ D_9:&\quad (27,37),(28,39),(31,39),(36,47),\\
+ D_{13}:&\quad (23,38),(23,45),(28,35),(28,47).
+\end{aligned}
+\]
+The slide count below uses the full induced conflict graph of $D_9$.
+
+For a nonempty set $W$ of sites take its least site $v$. Its entire color
+class is an independent set $I$ containing $v$, so
+\[
+ C_k(W)=k\sum_{\substack{v\in I\subseteq W\\ I\text{ independent}}}
+                C_{k-1}(W\setminus I)\qquad(k\ge1).
+\]
+Use $C_k(\varnothing)=1$ and $C_0(W)=0$ for nonempty $W$. Apply the same
+recurrence after each deletion. For the two spanning subgraphs $C_4=0$
+and it becomes positive after each single conflict deletion.
+For $D_9$ the nine counts after vertex deletion, in order, are
+$96,48,48,48,72,72,120,48,96$.
+
+In the ordering of $D_9$, start from the state
+$(\ast,0,2,1,1,3,0,3,2)$. Enumerate its component by adding, for each
+discovered state with hole $x$, the state obtained by swapping $x$ with
+the sole neighbor of color $c$, for each $c$ with exactly one such neighbor.
+Keep each distinct tuple once and count each unordered transition once.
+For each of the six color pairs retain its transitions and count the
+connected components all of whose vertices have degree two. This gives
+$V=648$, $E=912$, and $F_2=72$, all of the latter cycles of length ten.
+Thus $E-V-F_2=192=(8/27)V$, with $8/27>687/16150$.
+The component size also equals the sum of the nine deletion counts.
+The companion script evaluates these finite enumerations and the rational
+inequalities above. The existence of phases and the reduction in
+Proposition~\ref{prop:slice} follow from the preceding proofs.
+
+Thus all three residual conditions in Proposition~\ref{prop:slice} can hold
+at girth six. Whether twenty colors suffice throughout the remaining
+range $6\le\girth(G)<903$ for general graphs of maximum degree four remains
+open, as does the unrestricted degree-four Erd\H{o}s--Ne\v{s}et\v{r}il
+conjecture.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, posed the high-girth
+strong edge-coloring problem, directed the proof strategy, and take
+responsibility for the content of the paper. AI assistants (Codex and
+Antigravity) contributed to proof exploration, exact verification scripting,
+and manuscript drafting.
+
+\begin{thebibliography}{99}\small
+\bibitem{BPP}
+M. Bonamy, T. Perrett and L. Postle, Colouring graphs with sparse
+neighbourhoods: Bounds and applications, \emph{J. Combin. Theory Ser. B}
+\textbf{155} (2022), 278--317. \doi{10.1016/j.jctb.2022.01.009}.
+
+\bibitem{BJ}
+H. Bruhn and F. Joos, A stronger bound for the strong chromatic index,
+\emph{Combin. Probab. Comput.} \textbf{27} (2018), no.~1, 21--43.
+\doi{10.1017/S0963548317000244}.
+
+\bibitem{CGTT}
+F. R. K. Chung, A. Gy\'arf\'as, Z. Tuza and W. T. Trotter,
+The maximum number of edges in $2K_2$-free graphs of bounded degree,
+\emph{Discrete Math.} \textbf{81} (1990), no.~2, 129--135.
+\doi{10.1016/0012-365X(90)90144-7}.
+
+\bibitem{Cranston}
+D. W. Cranston, Strong edge-coloring of graphs with maximum degree $4$
+using $22$ colors, \emph{Discrete Math.} \textbf{306} (2006), no.~21,
+2772--2778. \doi{10.1016/j.disc.2006.03.053}.
+
+\bibitem{EL}
+P. Erd\H{o}s and L. Lov\'asz, Problems and results on $3$-chromatic hypergraphs
+and some related questions, in \emph{Infinite and Finite Sets}, Vol.~II,
+Colloq. Math. Soc. J\'anos Bolyai \textbf{10}, North-Holland, 1975, 609--627.
+\href{https://users.renyi.hu/~p_erdos/1975-34.pdf}{Paper}.
+
+\bibitem{EN}
+P. Erd\H{o}s and J. Ne\v{s}et\v{r}il, problem on strong edge-coloring,
+in the Problems section of \emph{Irregularities of Partitions}
+(G. Hal\'asz and V. T. S\'os, eds.), Algorithms and Combinatorics
+\textbf{8}, Springer, 1989, 162--163.
+\href{https://doi.org/10.1007/978-3-642-61324-1_15}{Chapter}.
+
+\bibitem{Haxell}
+P. E. Haxell, A note on vertex list colouring,
+\emph{Combin. Probab. Comput.} \textbf{10} (2001), no.~4, 345--347.
+\doi{10.1017/S0963548301004758}.
+
+\bibitem{Horak}
+P. Hor\'ak, The strong chromatic index of graphs with maximum degree four,
+in \emph{Contemporary Methods in Graph Theory}, Bibliographisches Institut,
+Mannheim, 1990, 399--403.
+\href{https://dwest.web.illinois.edu/openp/strongedge.html}{Bibliographic record}.
+
+\bibitem{HSY}
+M. Huang, M. Santana and G. Yu, Strong chromatic index of graphs with
+maximum degree four, \emph{Electron. J. Combin.} \textbf{25} (2018), no.~3,
+Paper P3.31. \doi{10.37236/7016}.
+
+\bibitem{HdVK}
+E. Hurley, R. de Joannis de Verclos and R. J. Kang, An improved procedure
+for colouring graphs of bounded local density, \emph{Adv. Comb.} (2022),
+Paper No.~7, 33 pp. \doi{10.19086/aic.2022.7}.
+
+\bibitem{King}
+A. D. King, Hitting all maximum cliques with a stable set using lopsided
+independent transversals, \emph{J. Graph Theory} \textbf{67} (2011), no.~4,
+300--305. \doi{10.1002/jgt.20532}.
+
+\bibitem{Kostochka}
+A. V. Kostochka, Degree, girth and chromatic number, in \emph{Combinatorics}
+(Keszthely, 1976), Vol.~II, Colloq. Math. Soc. J\'anos Bolyai \textbf{18},
+North-Holland, 1978, 679--696.
+\href{https://kostochk.web.illinois.edu/docs/old/hungary76.pdf}{Paper}.
+
+\bibitem{Mao}
+C. Mao, Strong edge colouring of graphs of maximum degree four,
+online research archive, 2026, Sections~3 and~9.
+\href{https://github.com/congyuemao/strong-edge-colouring-research}{Public manuscript and archive}.
+
+\bibitem{MR}
+M. Molloy and B. Reed, A bound on the strong chromatic index of a graph,
+\emph{J. Combin. Theory Ser. B} \textbf{69} (1997), no.~2, 103--109.
+\doi{10.1006/jctb.1997.1724}.
+
+\bibitem{Petersen}
+J. Petersen, Die Theorie der regul\"aren graphs, \emph{Acta Math.}
+\textbf{15} (1891), 193--220. \doi{10.1007/BF02392606}.
+\end{thebibliography}
+\end{document}

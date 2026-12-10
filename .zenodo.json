@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "resource_type": {
+      "id": "publication-preprint"
+    },
+    "title": "Strong 19- and 20-edge-coloring of graphs of maximum degree four and large girth",
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Wu, Peiwei",
+          "given_name": "Peiwei",
+          "family_name": "Wu",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0008-3096-1669"
+            }
+          ]
+        },
+        "affiliations": []
+      },
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": []
+      }
+    ],
+    "contributors": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Peng, Qian",
+          "given_name": "Qian",
+          "family_name": "Peng",
+          "identifiers": [
+            {
+              "scheme": "orcid",
+              "identifier": "0009-0009-2486-2485"
+            }
+          ]
+        },
+        "affiliations": [],
+        "role": {
+          "id": "contactperson"
+        }
+      }
+    ],
+    "publisher": "Zenodo",
+    "publication_date": "2026-12-10",
+    "version": "1.0.0",
+    "languages": [
+      {
+        "id": "eng"
+      }
+    ],
+    "description": "<p>Every finite simple graph of maximum degree at most four and girth at least 1959 has a strong 19-edge-coloring. At girth at least 903, every spanning two-factor of a quartic graph splits into an induced matching and three classes with 2-degenerate conflict graphs. Sharing the induced matching of cuts across two factors saves one color. Choosing cuts by the symmetric local lemma gives girth thresholds of 6121 for nineteen colors and 2450 for ten colors per factor.</p><p>At girth six, a counterexample to twenty colors would contain a five-chromatic residual with double-star load at most four and positive surplus in a four-color one-hole slide component. Nine- and thirteen-edge subsets of the incidence graph of the projective plane of order three give vertex-critical examples. The nine-edge example has 648 states, 912 transitions and 72 two-color cycles.</p>",
+    "subjects": [
+      {
+        "subject": "Strong edge-coloring"
+      },
+      {
+        "subject": "Two-factors"
+      },
+      {
+        "subject": "Graph girth"
+      },
+      {
+        "subject": "Independent transversals"
+      },
+      {
+        "subject": "Lovász local lemma"
+      }
+    ],
+    "rights": [
+      {
+        "id": "cc-by-4.0"
+      },
+      {
+        "id": "mit"
+      }
+    ],
+    "related_identifiers": [
+      {
+        "scheme": "url",
+        "identifier": "https://github.com/zxcipo753/strong-19-edge-coloring-high-girth-quartic",
+        "relation_type": {
+          "id": "issupplementto"
+        },
+        "resource_type": {
+          "id": "software"
+        }
+      }
+    ]
+  },
+  "files": {
+    "enabled": true,
+    "default_preview": "strong_19_edge_coloring_high_girth_quartic.pdf"
+  }
+}

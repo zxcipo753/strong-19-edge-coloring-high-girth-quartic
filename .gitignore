@@ -1,0 +1,9 @@
+.DS_Store
+/dist/
+__pycache__/
+*.py[cod]
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.xdv

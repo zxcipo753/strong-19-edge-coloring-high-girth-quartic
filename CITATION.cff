@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "Please cite the authors and preprint when using this work."
+title: "Strong 19- and 20-edge-coloring of graphs of maximum degree four and large girth"
+type: software
+authors:
+  - family-names: Wu
+    given-names: Peiwei
+    orcid: "https://orcid.org/0009-0008-3096-1669"
+  - family-names: Peng
+    given-names: Qian
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+contact:
+  - family-names: Peng
+    given-names: Qian
+    email: "qianpeng@student.unimelb.edu.au"
+    orcid: "https://orcid.org/0009-0009-2486-2485"
+version: "1.0.0"
+doi: "10.5281/zenodo.25053078"
+date-released: 2026-12-10
+repository-code: "https://github.com/zxcipo753/strong-19-edge-coloring-high-girth-quartic"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - strong edge-coloring
+  - two-factors
+  - graph girth
+  - independent transversals
+  - Lovász local lemma
+preferred-citation:
+  type: unpublished
+  title: "Strong 19- and 20-edge-coloring of graphs of maximum degree four and large girth"
+  authors:
+    - family-names: Wu
+      given-names: Peiwei
+      orcid: "https://orcid.org/0009-0008-3096-1669"
+    - family-names: Peng
+      given-names: Qian
+      email: "qianpeng@student.unimelb.edu.au"
+      orcid: "https://orcid.org/0009-0009-2486-2485"
+  doi: "10.5281/zenodo.25053078"
+  url: "https://doi.org/10.5281/zenodo.25053078"
+  year: 2026
+  month: 12
+  notes: "Preprint."

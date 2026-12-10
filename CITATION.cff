@@ -15,8 +15,8 @@ contact:
     given-names: Qian
     email: "qianpeng@student.unimelb.edu.au"
     orcid: "https://orcid.org/0009-0009-2486-2485"
-version: "2.0.0"
-doi: "10.5281/zenodo.25060156"
+version: "3.0.0"
+doi: "10.5281/zenodo.25065841"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25053077"
@@ -30,6 +30,7 @@ keywords:
   - strong edge-coloring
   - two-factors
   - graph girth
+  - star forests
   - graph degeneracy
   - Lovász local lemma
 preferred-citation:
@@ -43,8 +44,8 @@ preferred-citation:
       given-names: Qian
       email: "qianpeng@student.unimelb.edu.au"
       orcid: "https://orcid.org/0009-0009-2486-2485"
-  doi: "10.5281/zenodo.25060156"
-  url: "https://doi.org/10.5281/zenodo.25060156"
+  doi: "10.5281/zenodo.25065841"
+  url: "https://doi.org/10.5281/zenodo.25065841"
   year: 2026
   month: 12
   notes: "Preprint."

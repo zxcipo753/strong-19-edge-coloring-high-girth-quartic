@@ -1,5 +1,5 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[letterpaper,left=1.08in,right=1.08in,top=.88in,bottom=.90in]{geometry}
+\usepackage[letterpaper,left=1.08in,right=1.08in,top=.86in,bottom=.82in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs,tikz,needspace}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!45!black,
   pdftitle={Strong 18-, 19-, and 20-edge-coloring of graphs of maximum degree four and large girth},
@@ -24,81 +24,111 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Every finite simple graph of maximum degree at most four admits a strong edge-coloring
-with twenty, nineteen, or eighteen colors if its girth is at least $21$, $27$, or $39$,
-respectively. A balanced orientation gives a random partition of the edges into two
-classes. We bound the probability of a core of high minimum degree in either class
-by a recursion on the physical tree and apply the Lov\'asz local lemma. On every
-prescribed spanning two-factor of a quartic graph of girth at least $125$, two
-$4$-degenerate classes suffice for ten colors. For a prescribed factor in a quartic graph, the sharp maxima
-for the number of conflicts among the neighbors of an edge are $43$, $26$, and $15$ at girth at
-least five, six, and seven, respectively. Finally, a family on odd cycles realizes
-five-chromatic residuals satisfying the four-color slide conditions at unbounded girth.
+We prove that a finite simple graph of maximum degree four has a strong
+edge-coloring with twenty, nineteen, or eighteen colors when its girth is at
+least $19$, $25$, or $37$, respectively. Every prescribed spanning two-factor
+of a quartic graph admits ten strong colors at girth at least $47$, with
+conflicts measured in the whole graph. The proof bounds the probability
+that a critical conflict graph extends across the two sides of an edge.
+At the limiting odd girths its two boundary layers can meet. A negative
+correlation inequality controls the resulting dependence. At arbitrary
+girth, twenty colors suffice if the edges with a noninjective depth-ten
+neighborhood induce a ten-colorable conflict graph. We also prove that
+every selected star forest in a subquartic graph admits eight strong colors.
 \end{abstract}
 
 \section{Strong colorings and the girth thresholds}
 
-A strong edge-coloring of a finite simple graph $G$ partitions its edges into
-induced matchings. It is a vertex coloring of $J=L(G)^2$, the square of the
-line graph. Distinct edges conflict if they meet or if an edge of $G$ joins
-their endpoints. We write $\chis(G)=\chi(J)$ and form $J$ before restricting
-to any subset of edges. A graph of maximum degree at most four is
-\emph{subquartic}, and a $4$-regular graph is \emph{quartic}. Forests have infinite girth.
+A strong edge-coloring of a finite simple graph $G$ partitions its edges
+into induced matchings. Equivalently, it colors $J=L(G)^2$, the square of
+the line graph. Two distinct edges \emph{conflict} if they meet or if an edge
+joins their endpoints. Write $\chis(G)=\chi(J)$. When coloring a subset
+$S\subseteq E(G)$ we always use $J[S]$, so an edge outside $S$ can still
+force two colors to differ. A graph of maximum degree at most four is
+\emph{subquartic}; a $4$-regular graph is \emph{quartic}. A forest has infinite girth.
 
 At maximum degree four the Erd\H{o}s--Ne\v{s}et\v{r}il conjecture predicts
-twenty colors. Replacing each vertex of a five-cycle by two independent vertices
-and each cycle edge by a complete bipartite graph gives twenty pairwise conflicting
-edges. Huang, Santana and Yu proved the unrestricted upper bound of
-twenty-one~\cite{HSY}. Lv, Li and Yu obtained eighteen, nineteen and twenty
-colors under maximum-average-degree bounds of $18/5$, $15/4$ and $51/13$,
-respectively, each strict~\cite{LLY}. A quartic graph has average degree four
-at every girth, so a girth condition alone calls for a different argument.
-
-Mao~\cite{Mao} obtains twenty colors at girth $41$ for subquartic graphs
-admitting a proper four-edge-coloring, and at girth $5710$ for arbitrary
-subquartic graphs. In the former case each matching can use a palette of five
-colors. We partition into just two classes, allowing incident edges in a
-class. The orientation controls how many of these can leave a vertex at once.
-An obstruction to greedy coloring must then extend through several neighboring
-branches simultaneously.
+twenty colors. Replacing the vertices of a five-cycle by independent pairs
+and its edges by complete bipartite graphs gives twenty pairwise
+conflicting edges. Huang, Santana and Yu proved that twenty-one colors
+always suffice~\cite{HSY}. Lv, Li and Yu obtained eighteen, nineteen and
+twenty under the respective strict maximum-average-degree bounds $18/5$,
+$15/4$ and $51/13$~\cite{LLY}. Quartic graphs have average degree four at
+every girth. Mao~\cite{Mao} obtains twenty colors at girth $41$ with a
+proper four-edge-coloring of the graph, and at girth $5710$ without that
+hypothesis. We partition the edges into two classes. A balanced orientation
+controls the number that each vertex can send into one class, and a critical
+graph that survives this partition forces simultaneous constraints on
+several branches.
 
 \begin{theorem}\label{thm:main}
-Let $G$ be subquartic. In each row below, if $G$ has at least the indicated
-girth, its edges split into two sets whose induced subgraphs in $J$ have the
-indicated degeneracies as upper bounds.
+Every subquartic graph $G$ satisfies
 \[
-\begin{array}{c@{\qquad}cc@{\qquad}c}
+\begin{array}{c@{\qquad}ccc}
 \toprule
-\text{Girth at least}&\text{First class}&\text{Second class}&\chis(G)\text{ at most}\\
-\midrule
-21&9&9&20\\
-27&8&9&19\\
-39&7&9&18\\
+\girth(G)\text{ at least}&19&25&37\\
+\chis(G)\text{ at most}&20&19&18\\
 \bottomrule
 \end{array}
 \]
+The respective palette splits are $10+10$, $9+10$ and $8+10$.
+At girths at least $21$, $27$ and $39$, respectively, the two parts
+can moreover induce conflict graphs of degeneracies at most $(9,9)$,
+$(8,9)$ and $(7,9)$.
 \end{theorem}
-
-A spanning two-factor is a union of disjoint cycles covering every vertex.
-Mao also asks whether every prescribed two-factor in a quartic graph can be
-strongly colored with ten colors at girth five~\cite{Mao}. Even an edge
-outside the factor can join the endpoints of two factor edges and force
-their colors to differ.
 
 \begin{theorem}\label{thm:factor}
-If $G$ is quartic of girth at least $125$ and $F$ is any prescribed spanning
-two-factor, then $E(F)$ splits into two sets inducing $4$-degenerate graphs
-in $J$. In particular, $\chi(J[E(F)])\le10$.
+Let $F$ be any prescribed spanning two-factor of a quartic graph $G$.
+If $\girth(G)\ge47$, the edges of $F$ split into two classes, each strongly
+colorable with five colors. If $\girth(G)\ge125$, the two classes may both
+be chosen to induce $4$-degenerate conflict graphs.
 \end{theorem}
 
-The next two results describe the local obstructions one encounters at smaller
-girth. For a set $D$ of edges, put $d_D(v)=|\{e\in D:v\in e\}|$. The
-\emph{double-star load} at $uv\in E(G)$ is the number of edges of $D$ incident
-with $u$ or $v$. A \emph{one-hole state} colors every site of $J[D]$ except
-one. A move slides a color from its unique occurrence among the hole's
-neighbors into the hole, vacating its former site. In a connected component
-of the state graph write $V,E,F_2$ for the counts of states, undirected
-moves and undirected cycles using exactly two move colors.
+Here a spanning two-factor is a union of disjoint cycles covering all
+vertices. Mao asks whether ten colors on every prescribed factor already
+suffice at girth five~\cite{Mao}. The next result permits short cycles,
+including triangles and quadrilaterals, when the edges near them can be
+handled together. Schubr~\cite{Schubr} obtains twenty colors when every
+block induced by the nontriangular vertices has cycle rank at most two.
+Here the condition is imposed on the edges with a repeated vertex in
+their local unfolding; the rest of the graph can have arbitrary cycle rank.
+
+For an edge $uv$, grow all nonbacktracking paths of length at most $r$
+from $u$ and from $v$, excluding $uv$ at the first step. In the resulting
+abstract tree the two empty paths are joined by the central edge. Each
+path represents a separate vertex, mapped to its endpoint in $G$.
+An edge is \emph{good} if this map is injective for $r=10$. Let $D$ be
+the set of other edges, and $V(D)$ their endpoints.
+
+\begin{theorem}\label{thm:dirty}
+For a subquartic graph of arbitrary girth, $\chi(J[D])\le10$ implies
+$\chis(G)\le20$. A sufficient condition is that every component of
+$G[V(D)]$ has at most one cycle. In particular, it suffices that the
+vertices at distance at most $11$ from each cycle of length at most $21$
+induce a unicyclic graph, and that any two such cycles are at distance
+at least $24$.
+\end{theorem}
+
+For $S\subseteq E(G)$ write $d_S(v)$ for the number of its edges at $v$.
+An edge of $S$ is \emph{internal} if both endpoints have $S$-degree at
+least two. A graph is vertex-critical if deleting any vertex lowers its
+chromatic number.
+
+\begin{theorem}\label{thm:forest}
+Let $G$ be subquartic. Every star forest $S$ in $G$ satisfies
+$\chi(J[S])\le8$. If $S$ is nonempty, $\delta(J[S])\ge10$ and
+$\max_v d_S(v)\le3$, then at least $|S|/5$ edges of $S$ are internal.
+If in addition $G$ has girth at least seven and $J[S]$ is $11$-vertex-critical,
+then at least $|S|/95$ sites of $J[S]$ have degree at least $11$.
+\end{theorem}
+
+Two further results quantify local obstructions. The \emph{double-star
+load} of a selected set at $uv\in E(G)$ counts the selected edges incident
+to $u$ or $v$. A \emph{one-hole state} colors every site of a conflict graph
+except one. A move slides a color from its unique occurrence among the
+neighbors of the hole into the hole, vacating its former site. In each
+connected component of the state graph, $V,E,F_2$ denote the numbers of
+states, undirected moves and undirected cycles using exactly two move colors.
 
 \begin{theorem}\label{thm:local}
 Let $F$ be a spanning two-factor of a quartic graph $G$, put $H=J[E(F)]$,
@@ -109,30 +139,37 @@ $43,26,15$, respectively. At girth at least seven every site attains $15$.
 
 \begin{theorem}\label{thm:slide}
 For every odd $n\ge5$ there is a quartic graph of girth $n$ with a set $D$ of
-$2n-1$ edges of maximum double-star load four. The graph $J[D]$ is $K_5$-free
-and $5$-vertex-critical. Every component of its four-color one-hole state
+$2n-1$ edges of maximum double-star load four. The graph $J[D]$ has clique number four and is $5$-vertex-critical. Every component of its four-color one-hole state
 graph satisfies $E-V-F_2\ge(2/15)V>(27/323)V$.
 \end{theorem}
 
-Section~\ref{sec:tree} gives the common recursion behind
-Theorems~\ref{thm:main} and~\ref{thm:factor}. Section~\ref{sec:prob} computes
-its laws and proves the probability bounds. Section~\ref{sec:neigh} determines
-the sharp neighborhood counts and applies them to a one-step coloring experiment.
-Section~\ref{sec:slide} derives the four-color condition for a counterexample and
-constructs the residuals of Theorem~\ref{thm:slide}.
+The branch bounds in Section~\ref{sec:tree} give two ways to choose the
+root of an obstruction. A vertex of maximum load yields the degeneracy
+claims in Section~\ref{sec:prob}. Rooting at a critical edge in
+Section~\ref{sec:edge} gives the smaller girths for colorability.
+Sections~\ref{sec:short} and~\ref{sec:energy} treat short cycles and star
+forests. The sharp neighborhood counts and the slide obstruction are
+proved in Sections~\ref{sec:neigh} and~\ref{sec:slide}. Section~\ref{sec:limits}
+compares the probability budgets of alternative splits.
 
 \section{A degree identity and a recursion on branches}\label{sec:tree}
 
-Assume for now that $G$ is quartic and has girth at least five. For
-$S\subseteq E(G)$ a site $uv\in S$ has degree
-\begin{equation}\label{eq:identity}
- d_{J[S]}(uv)=\sum_{x\in N(u)\setminus\{v\}}d_S(x)
+For $S\subseteq E(G)$ write
+\[
+ M_S(uv)=\sum_{x\in N(u)\setminus\{v\}}d_S(x)
               +\sum_{y\in N(v)\setminus\{u\}}d_S(y).
-\end{equation}
-The six vertices being summed over are distinct and pairwise nonadjacent.
-A coincidence or an adjacency would give a triangle or a quadrilateral.
-Every conflicting edge is incident with exactly one of the six, including
-the edges at $u$ or $v$ other than $uv$. This proves~\eqref{eq:identity}.
+\]
+Every site conflicting with $uv\in S$ has an endpoint in the two lists.
+An edge at $u$ or $v$ other than $uv$ is counted through its opposite
+endpoint. Thus even at arbitrary girth
+\begin{equation}\label{eq:degreeupper} d_{J[S]}(uv)\le M_S(uv). \end{equation}
+At girth at least five the two lists have distinct, pairwise nonadjacent
+entries: a coincidence or an adjacency would produce a triangle or a
+quadrilateral. Each conflicting site is then counted exactly once, so
+\begin{equation}\label{eq:identity} d_{J[S]}(uv)=M_S(uv). \end{equation}
+For the branch calculation we first take a quartic host. Completion
+at large girth is given in Section~\ref{sec:prob}; for short cycles we
+use trees attached at individual missing incidences in Section~\ref{sec:short}.
 
 Call a nonempty set $S$ a $k$-core here if $J[S]$ has minimum degree at least
 $k$; maximality will play no role. A class containing no such $S$ induces a
@@ -164,11 +201,13 @@ A raw bit records membership in the sampled class. The unknown core can
 discard a raw-positive edge. At a vertex $v$ with parent $u$ and three children
 $w_i$, put $a_v=|\{i:vw_i\in S\}|$ and $b_v=\sum_i a_{w_i}$. The pair
 records the numbers of retained edges in the first two generations below $v$.
-When $vw_i$ is retained, \eqref{eq:identity} gives
+When $vw_i$ is retained, \eqref{eq:degreeupper} gives
 \begin{equation}\label{eq:branchdegree}
- d_{J[S]}(vw_i)=d_S(u)+a_v+b_v-1+b_{w_i}.
+ d_{J[S]}(vw_i)\le d_S(u)+a_v+b_v-1+b_{w_i},
 \end{equation}
-Indeed, the other children of $v$ contribute $a_v-1+b_v-a_{w_i}$, while
+with equality at girth at least five. This expansion also holds as an upper
+bound on the nonbacktracking unfolding: each child list enumerates all
+local incidences except the arriving edge. The other children of $v$ contribute $a_v-1+b_v-a_{w_i}$, while
 the children of $w_i$ contribute $a_{w_i}+b_{w_i}$. All sibling branches
 therefore enter through the common sum $b_v$.
 
@@ -253,7 +292,7 @@ The sampled bits must therefore satisfy
 This event can be recognized from the raw bits. No core has to be chosen
 to determine whether it occurs.
 
-\section{Conditional probabilities and the local lemma}\label{sec:prob}
+\section{Degeneracy from a vertex of maximum load}\label{sec:prob}
 
 Fix the orientation in advance. Write $\pi(b)=p^b(1-p)^{1-b}$.
 Given parent type $o$ and bit $h$, the three ordered child bits $(a,b,c')$
@@ -392,8 +431,428 @@ in-copy portions are suppressed. The trail contains a cycle
 of length at least $g$. Each copy is induced and the new degrees are as
 claimed. Restrict the partition found on the quartic completion to one
 copy. Its ambient conflicts are preserved and degeneracy is hereditary.
-Greedy coloring with disjoint palettes completes Theorem~\ref{thm:main}.
-The factor argument above already proves Theorem~\ref{thm:factor}.
+This proves the degeneracy conclusions of Theorems~\ref{thm:main}
+and~\ref{thm:factor}.
+
+\section{Critical subgraphs on the two sides of an edge}\label{sec:edge}
+
+The vertex test in \eqref{eq:event} rules out a whole minimum-degree
+core. To use one less physical layer, we ask only for the failure of a
+coloring. This changes the choice of root: in a minimal obstruction
+one edge has larger conflict degree than the minimum. Its two endpoints
+impose separate tests, and neither endpoint needs to have maximum load.
+
+\paragraph{Critical degrees.}
+At girth at least seven every clique of $J$ is contained in a double star.
+Fix a member $uv$. The two branches of physical depth two around $uv$
+form a tree of diameter at most five, and every possible edge joining two
+of its vertices belongs to the tree: a repetition or extra edge would
+give a cycle of length at most six. All other members of the clique lie
+there. After subdividing every edge, their midpoints have pairwise
+distance at most four. The middle of a longest path between two of these
+midpoints is within distance two of all of them. Indeed, projecting a
+third midpoint onto that path and comparing the distances to its two
+ends gives this bound. The middle is a vertex of the subdivided tree;
+according to its type the clique lies in a star or in a double star.
+Thus $\omega(J)\le7$. In an oriented class with marginal at most $1/2$
+each endpoint has load at most three. A selected central edge is counted
+twice in the sum of the two loads. An omitted central edge uses one
+incoming incidence at its head, which then has selected load at most
+two. In either case the clique bound in this class is five.
+In a subset of a prescribed factor it is at most four.
+
+An induced subgraph minimal under deletion of vertices among those
+requiring more than $k$ colors is connected, has minimum degree at least
+$k$, and is $(k+1)$-chromatic. Brooks's theorem~\cite{Brooks} gives a
+vertex of degree at least $k+1$ if $k\ge3$ and $K_{k+1}$ is excluded.
+For completeness, in a connected graph of maximum degree $k$ a vertex
+of smaller degree can be colored last, after the others in descending
+distance from it. At a cut vertex do this separately in its branches
+and permute their colors there. This leaves a $k$-regular, $2$-connected
+graph. In a $3$-connected noncomplete graph, choose an induced path
+$a,x,b$ of length two. The graph left by deleting $a,b$ is connected.
+Otherwise choose $x$ for which the connected graph with $x$ deleted has
+a cut vertex. Two different end blocks each have an interior neighbor
+of $x$, by $2$-connectivity. Choose $a,b$ among these neighbors, one
+from each block. They are nonadjacent and deleting them keeps the
+remainder connected, since each end block retains its attachment and
+$x$ has a third neighbor. (The block--cutvertex tree includes bridges
+as blocks.) In both cases color $a,b$ alike and use descending distance
+to $x$ in the remainder. Every vertex before $x$ has a later neighbor,
+and two neighbors of $x$ repeat a color.
+
+For a fair ten-color class a stronger conclusion holds. If the maximum
+degree is at most eleven, partition the sites into two parts minimizing
+the number of internal edges~\cite{Lovasz}. A site with six neighbors
+in its part has at most five in the other part, and switching it lowers
+that number. Both parts have maximum degree at most five. Both exclude
+$K_6$, so each uses five colors by Brooks's theorem. Consequently a
+critical obstruction in this class has a site of degree at least~$12$.
+We use $T=12$ in the fair ten-color case, and $T=k+1$ in the other
+high-girth cases. For the larger asymmetric class the ambient bound
+$\omega(J)\le7$ suffices.
+
+\paragraph{Ranks and branch laws.}
+Distinguish the two outgoing edges at each vertex. Choose an independent
+uniform point on the circle of circumference one at each vertex. For
+two or more prescribed class proportions, partition the circle into
+consecutive intervals of those lengths. Use the intervals containing
+the point and its translate by $1/2$ as the two outgoing labels.
+For one class of marginal $p_0$ this gives \eqref{eq:law} with $p=p_0$.
+Independently assign a uniform rank in $[0,1]$ to every edge. At cutoff
+$t$ call an edge available when it is in the class and its rank is at
+least $t$. With $f=1-t$ the marginal and ordered pair probabilities are
+\[
+ p=p_0f,\qquad q_2=(2p_0-1)_+f^2,\qquad q_1=p-q_2,\qquad
+ q_0=1-2p+q_2 .
+\]
+In particular $q_2\le p^2$. In the factor model, use the independent
+class coins on factor edges, thin them by the same ranks, and leave
+every nonfactor edge unavailable. With these $p,q_i$ the conditional
+laws of Section~\ref{sec:prob} apply. The parent bit $h$ in a message
+now records availability.
+
+Use a uniform load cap $m=3$ for $p_0\le1/2$ in the orientation model,
+$m=4$ for its larger class, and $m=2$ for a factor. At the frontier start
+the triple in \eqref{eq:invariant} with $L=H$ as follows.
+\[
+\begin{array}{lcc}
+\toprule
+(H,B)&o=0&o=1\\
+\midrule
+\text{Oriented},\ p_0\le1/2 &(2,7)&(3,8)\\
+\text{Oriented},\ p_0>1/2 &(3,9)&(3,9)\\
+\text{Factor} &(2,4)&(1,5)\\
+\bottomrule
+\end{array}
+\]
+The factor bound on $H$ is $2-o$. Summing this over the three child types
+gives the two entries for $B$. In a completely injective oriented
+tree we may replace the frontier $3$ for the smaller class by $3-h$.
+At a possibly shared frontier the displayed bounds are independent of $h$.
+
+\paragraph{The omitted parent incidence.}
+A positive edge may be absent from the core. For the nineteen-color
+bound we keep track of this distinction near the frontier. Add a
+coordinate $O$ that bounds $a_v$ when $uv\notin S$ and
+$d_S(u)\le(s-1)_+$. Initially $O=L=H$. At an interior vertex let $I$
+be its available child indices, let $c=h+|I|$, and read the child
+quadruples at input $c$. The natural load caps imply $c\le m$. Given an
+upper bound $t'\in\{0,h\}$ on the actual parent incidence, try
+$C\subseteq I$ as the retained children, and set $a=|C|$. Use
+\[
+ U_C=\begin{cases}
+       \sum_i H_i,&t'+a=c,\\
+       \sum_{i\in I\setminus C}O_i+
+           \sum_{i\in\{1,2,3\}\setminus(I\setminus C)}L_i,&t'+a<c .
+      \end{cases}
+\]
+In the second case $d_S(v)\le c-1$, and each edge indexed by $I\setminus C$
+is omitted. Thus $b_v\le U_C$ for the actual subset. For a bound $z$
+on $d_S(u)$ always keep the empty set, and keep a nonempty $C$ when
+\[
+ z+a+U_C-1+\min_{i\in C}B_i\ge k.
+\]
+By \eqref{eq:branchdegree} the actual subset qualifies. Write $A(z,t')$
+and $B(z,t')$ for the largest $a$ and the largest $U_C$ among qualifying
+subsets, respectively. The returned quadruple is
+\[
+ \bigl(A((s-1)_+,0),\ A((s-1)_+,h),\ A(s,h),\ B(s,h)\bigr).
+\]
+Relaxing either cap preserves every qualifying subset, since $O_i\le
+L_i\le H_i$ inductively. This proves the coordinate bounds and preserves
+$O\le L\le H$. For fixed bits, increasing the child coordinates can only
+increase the output coordinates. We can therefore project away $O$
+after any prescribed number of layers and continue with \eqref{eq:update}.
+
+\paragraph{The root inequality.}
+Condition on the central edge belonging to the class and on a fixed
+central rank at least $t$. Fix loads $s,z\in\{1,\ldots,m\}$ at its two
+ends. For the half at load $s$ read the three child messages at input
+$s$ after $j$ transfers. Put $a=s-1$ and $V=\sum_i H_i$. The half passes
+if at least $a$ child edges are available and, when $a>0$, if
+\[
+ z+a+V-1+B_{[a]}\ge k .
+\]
+This follows by applying \eqref{eq:branchdegree} to its retained children.
+The root itself has conflict degree at most $s+z-2+b_u+b_v$. Thus a root
+of degree at least $T'$ passes both half tests and satisfies
+\begin{equation}\label{eq:halves}
+                V_{\rm left}+V_{\rm right}\ge T'+2-s-z .
+\end{equation}
+At the tail use the conditional child law with $o=h=1$, and at the head
+use $o=0,h=1$. At the tail the probability of the other outgoing success
+is $q_2/p=(2p_0-1)_+f/p_0$; conditioning on the particular central rank
+does not change it. In the factor both halves have parent type one.
+The root test includes the central class probability $p_0$.
+
+\paragraph{When the two frontiers meet.}
+Put $r=j+1$. At girth at least $2r+1$ each half is injective, since a
+repetition in one half gives a cycle of length at most $2r$. A meeting
+between halves can occur only at depth $r$ on both sides: an earlier
+meeting gives a cycle of length at most $2r$ through the central edge,
+by taking the first meeting of the two paths. No queried edge is
+repeated. In the oriented model dependence remains precisely when a
+shared frontier vertex supplies two outward bits, one to each half.
+Distinct shared vertices supply independent pairs. In the factor model
+all queried edge variables other than the central one are disjoint.
+
+For fixed $s,z,i$, the event that a half passes and $V\ge i$ is
+increasing in its shared frontier bits. When a bit becomes positive,
+all terminal coordinates are constant in the bit and the input cap.
+At the first transfer the old subsets still qualify and their sums
+are unchanged, as $O=L=H$ at the terminals. For the triple transfer
+the same observation applies to $U(a)$ and to the ordered scores.
+The remaining transfers and half test are monotone in the resulting
+coordinates with their own bits fixed. For a shared pair $X,Y$ and
+increasing functions $A,B$ of its respective bits, the difference
+from independent marginals is
+\[
+ \EE[A(X)B(Y)]-\EE[A(X)]\EE[B(Y)]
+   =(q_2-p^2)(A(1)-A(0))(B(1)-B(0))\le0.
+\]
+Condition on every other variable and replace the shared pairs by
+independent marginals, one pair at a time. This bounds the probability
+of each product of upper-tail events by the product of its two half
+probabilities.
+
+For each $s,z$, consider pairs $(i,l)$ of attainable values of $V$ in
+passing halves with $i+l\ge T'+2-s-z$. The upper rectangles with
+componentwise minimal such corners cover \eqref{eq:halves}. Sum the
+products of the two half-tail bounds over those corners. If the
+halves have disjoint variables, sum the products of individual masses
+over all qualifying pairs instead. Sum over $s,z$ and multiply by $p_0$.
+Denote the result by $R_j(k,p_0,f,T')$. Conditional on the fixed central
+rank this bounds the probability of the root event, including class
+membership. The rectangle step is needed because the sum constraint
+alone does not factor into two events.
+
+\paragraph{Locating a root by its rank.}
+Take $0=t_0<t_1<\cdots<t_b<1$. In a critical obstruction, if the least
+rank lies in $[t_i,t_{i+1})$, root at an edge of least rank. Every edge
+of the obstruction is available at $t_i$, and this root has degree at
+least $k$. If all ranks are at least $t_b$, root at a site of degree
+at least $T$. Integrating over the rank of a specified central edge
+and bounding the last interval's length by one gives the class budget
+\begin{equation}\label{eq:ranks}
+ P_c=\sum_{i<b}(t_{i+1}-t_i)R_j(k,p_0,1-t_i,k)
+                    +R_j(k,p_0,1-t_b,T).
+\end{equation}
+At each edge take the union of the root tests over its two palettes and
+use $P=\sum_cP_c$. Simultaneous avoidance rules out every critical obstruction.
+
+\paragraph{Counting dependencies.}
+Group the class variable at each oriented vertex with the two ranks of
+its outgoing edges. A root test reads only variables within distance
+$r$ of a nearer endpoint. At distance exactly $r$ a variable is read
+only when the frontier vertex sends an edge back toward the root.
+The following bounds on dependent events include the event itself:
+\begin{equation}\label{eq:edgedep}
+ D_{\rm o}=4\cdot3^{2r}-2,\qquad D_F=3^{2r+1}-2 .
+\end{equation}
+There are at most $6\cdot3^d$ other central edges at minimum endpoint
+distance $d\ge0$. Summing through $2r-1$ and adding the root gives
+$3^{2r+1}-2$. This suffices for factor-edge variables: a common edge
+in the two supports puts the centers within line-graph distance $2r$.
+For an oriented variable shared at endpoint distance $2r$, its edges
+toward the centers must be distinct and outward; a shared first step
+would shorten that distance. There are at most $3^r$ nonbacktracking
+paths of length $r$ from one of the first root's ends with final edge
+pointing back. At length one there are three edges of each orientation.
+At each subsequent step the transition multiplicities for the two signs
+are $(2,1)$ and $(1,2)$, so the counts remain equal. At the frontier
+there is at most one other outward edge. The remaining $r-1$ steps
+and the choice of second central edge give at most $3^r$ continuations.
+This adds at most $3^{2r}$ events and proves \eqref{eq:edgedep}.
+
+Use the local lemma with $(68/25)DP<1$. Indeed, summing the exponential
+series through $1/6!$ and bounding its tail by $(1/7!)/(1-1/8)$ gives
+$e<68/25$. With $x=1/D$ this gives $P\le x(1-x)^{D-1}$ as in
+Section~\ref{sec:prob}.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrlrr@{}}
+\toprule
+Edges and colors & $j$ & $k$ & $p_0$ & $T$ & Refined layers\\
+\midrule
+All, $20$ &8&10&$1/2$ (twice)&12&0\\
+All, $19$ &11&9&$4763/10000$&10&9\\
+          &11&10&$5237/10000$&11&8\\
+All, $18$ &17&8&$449/1000$&9&0\\
+          &17&10&$551/1000$&11&0\\
+Factor, $10$ &22&5&$1/2$ (twice)&6&0\\
+Good edge, $20$ &9&10&$1/2$ (twice)&10&0\\
+\bottomrule
+\end{tabular}
+\caption{The root degree in the final rank interval and the number of
+four-coordinate transfers, counted from the frontier.}\label{tab:edgeparams}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lclr@{}}
+\toprule
+Conclusion & Girth & Rank knots in units of $10^{-4}$ & $10^6(68/25)DP\le$\\
+\midrule
+$20$ colors & $19$ & $0,50,100,200$ & $218{,}973$\\
+$19$ colors & $25$ & $0,4,8,13,20,30,44,64,90$ & $963{,}337$\\
+$18$ colors & $37$ & $0,5,10,30,80$ & $809{,}372$\\
+$10$ on $F$ & $47$ & $0$ & $501{,}032$\\
+Good root & any & $0$ & $1$\\
+\bottomrule
+\end{tabular}
+\caption{Upper bounds rounded upward after summing both palettes. The
+last row uses disjoint halves and ordinary minimum degree ten.}\label{tab:edgecert}
+\end{table}
+
+\paragraph{Finite arithmetic.}
+Tables~\ref{tab:edgeparams} and~\ref{tab:edgecert} specify all inputs.
+Store an upper integer for each point mass in units of $1/Q$,
+$Q=2^{256}$. For a group of permuted child patterns of probability
+$\alpha$, sum the products of three child integers yielding a given
+output, obtaining $W$. Add $\lceil\alpha W/Q^2\rceil$ to the output
+integer; projection simply adds the relevant integers. All coefficients
+are nonnegative, so induction bounds every point mass separately.
+At a half root use the exact pattern weight times the product of three
+integers divided by $Q^3$. Form the rectangle or direct sums and then
+\eqref{eq:ranks} in rational arithmetic. There are $4+18+10+1+1=34$
+distinct root evaluations in the five rows. The first four rows have
+$(68/25)DP<1$ at girth $2j+3$. Criticality, the local lemma and quartic
+completion now prove the asserted colorings in Theorems~\ref{thm:main}
+and~\ref{thm:factor}. The last row is used next.
+
+\section{Edges near short cycles}\label{sec:short}
+
+To apply the good-root row of Table~\ref{tab:edgecert} to a nonregular
+host, first balance its orientation. In each component pair up its
+odd-degree vertices and add the corresponding auxiliary edges, permitting
+parallel edges. Orient an Euler circuit and remove the auxiliary edges.
+The remaining indegrees and outdegrees are at most two. At each missing
+incidence attach a separate infinite rooted tree, orienting its first
+edge as needed and giving each new vertex two incoming and two outgoing
+edges. No two original vertices acquire a new connector. A nonbacktracking
+path entering an attached tree cannot return. Thus a good root stays
+good, and a core on the original edges extends by zero in the new trees.
+Only the finite set of original roots is tested, using finitely many
+random variables.
+
+At a good edge both depth-ten halves embed together, so the direct
+product calculation applies, even if some unqueried frontier vertices are
+adjacent. Use a fair partition and threshold ten in both classes. The
+degree bound on the abstract tree follows from \eqref{eq:degreeupper}
+even when other roots have repeated vertices. The final row of
+Table~\ref{tab:edgecert} and the dependency bound \eqref{eq:edgedep}
+give a partition with no good edge in a minimum-ten core of either
+class. Within one class repeatedly remove sites of current degree at
+most nine. Any nonempty remainder lies in $D$ and inherits a ten-coloring
+from $J[D]$. Reinsert the deleted sites in reverse order. Performing
+this extension in each class with disjoint colors gives twenty in total.
+
+\paragraph{The endpoint condition.}
+Every connector between two edges of $D$ is present in the induced
+graph $G[V(D)]$. It suffices to show that a subquartic pseudoforest,
+a graph with at most one cycle per component, has a strong ten-edge-coloring.
+Root tree components at a vertex and root the trees attached to a
+cycle at their cycle vertices. Remove deepest pendant edges at depth
+at least two. The remaining conflicts of such an edge are incident to
+its parent or grandparent: its siblings are leaves. It sees at most
+six edges and its deletion preserves the conflicts between remaining
+sites. These removals can be reversed even with seven colors.
+
+A tree leaves a star. A unicyclic component leaves a cycle and at
+most two spokes at each cycle vertex. The cycle edges see at most four
+other cycle edges and use five colors. With a disjoint palette of five,
+give the spokes at each vertex distinct colors from a pair assigned to
+that vertex. Consecutive pairs must be disjoint. On an even cycle
+alternate two disjoint pairs. On a five-cycle assign
+$\{i,i+2\}\pmod5$ at $i$. Any larger odd cycle maps by a closed walk to
+the five-cycle, by inserting two-step backtracks, so the same pairs work.
+A triangle with its spokes has at most nine edges altogether and can use
+distinct colors. This proves the endpoint condition.
+
+If the depth-ten map repeats a vertex, the path in the abstract tree
+between its two occurrences maps to a nonempty nonbacktracking closed
+walk of length at most $21$. Such a walk contains a simple cycle, since
+a shortest segment between repeated vertices has no interior repetition.
+Every vertex in its image lies within distance $11$ of each central
+endpoint. The endpoints of all edges in $D$ thus belong to the union of
+the stated neighborhoods of short cycles. Neighborhoods of radius $11$
+about cycles at distance at least $24$ have neither a common vertex nor
+a joining edge. Their induced union, and therefore $G[V(D)]$, is a
+pseudoforest when each neighborhood is unicyclic. This completes
+Theorem~\ref{thm:dirty}.
+
+\section{Star forests and the density of a critical core}\label{sec:energy}
+
+Write $d(v)=d_S(v)$. The sum of the conflict degrees can be controlled by
+how the selected loads vary across physical edges. Summing
+\eqref{eq:degreeupper} over $S$ and grouping the contributions gives
+\begin{align}
+ \sum_{e\in S}d_{J[S]}(e)
+ &\le 2\sum_{xy\in E(G)}d(x)d(y)-\sum_v d(v)^2 \notag\\
+ &=\sum_v(\deg_G(v)-1)d(v)^2
+            -\sum_{xy\in E(G)}(d(x)-d(y))^2 \notag\\
+ &\le \sum_{uv\in S}\bigl(3(d(u)+d(v))-(d(u)-d(v))^2\bigr).
+ \label{eq:energy}
+\end{align}
+In the first line each omitted summand along a selected $uv$ is
+$d(u)+d(v)$. For the last line use $\deg_G(v)\le4$ and discard the
+penalties on unselected edges. The middle expression is exact at girth
+at least five.
+
+For a star with $s$ leaves the last weight is $3(s+1)-(s-1)^2$ per
+edge. For $s=1,2,3,4$ this gives $6,8,8,6$. Every subset of the star
+forest is again a star forest and has average conflict degree at most
+eight. Suppose nine of its sites induce $K_9$. Apply \eqref{eq:energy}
+to these nine edges. Equality throughout forces each star to have two
+or three leaves, every vertex of positive load to have ambient degree
+four, and each omitted edge to join vertices of equal load. Every
+three-star center therefore has a unique omitted edge to another
+three-star center. These centers are paired. Twice the number of
+two-stars plus three times the number of three-stars would be even,
+contrary to the nine selected edges. Peel sites of degree at most seven.
+A nonempty remainder is $8$-regular by the average bound. Its components
+exclude $K_9$ and admit eight colors by Brooks's theorem. Reverse the
+peeling to color the entire forest.
+
+For selected loads at most three, a noninternal edge has weight at most
+eight in \eqref{eq:energy}, and an internal edge has weight at most
+eighteen. If $I$ counts the internal edges of a minimum-ten core, then
+$10|S|\le8(|S|-I)+18I$, giving $I\ge|S|/5$. Allowing load four replaces
+eighteen by twenty-four and still gives $I\ge|S|/8$.
+
+Assume now that $J[S]$ is $11$-vertex-critical, the load is at most
+three and the girth is at least seven. For an internal $uv$, choose one
+selected spoke at each end. At most six other sites meet $u$ or $v$,
+while $uv$ has at least ten conflicts. Choose an outer conflicting edge.
+It sees the chosen spoke on its side and misses the opposite spoke,
+as any extra connector in this depth-two tree would close a cycle of
+length at most six. With $uv$ these three sites induce a diamond
+($K_4$ minus an edge).
+
+If all four sites have degree ten, color their proper induced complement
+with ten colors. The two adjacent degree-three vertices of the diamond
+each have a list of at least three remaining colors, and its two nonadjacent
+tips each have at least two. A common tip color can be used at both
+tips, leaving at least two colors at each of the adjacent vertices.
+If the tip lists are disjoint, color a degree-three vertex first.
+Its color is absent from at least one tip's list. Color the other
+tip, then the other degree-three vertex, then that first tip. Each
+step leaves an available color. This contradicts criticality. Thus
+every internal site lies in the closed neighborhood of a site of degree
+at least eleven. By \eqref{eq:degreeupper} no degree exceeds eighteen,
+so at least $(|S|/5)/19=|S|/95$ such sites are needed. This proves
+Theorem~\ref{thm:forest}.
+
+Criticality is necessary for the last conclusion. Take an eight-cycle
+with vertices alternately of types $a$ and $b$. Add a perfect matching on
+the four $a$-vertices and a cycle on the four $b$-vertices. Apply the finite covers
+of Section~\ref{sec:prob} to raise the girth to any prescribed value at
+least seven. Take $S$ to be the lifts of the alternating cycle edges.
+All selected loads equal two. Every selected edge joins a vertex of
+ambient degree three to one of degree four, so \eqref{eq:identity} gives
+conflict degree $2(3-1)+2(4-1)=10$ at every site.
 
 \section{The neighborhood of a factor edge}\label{sec:neigh}
 
@@ -758,17 +1217,155 @@ $n=7$ one has $(8064,13056,1920)$. The construction satisfies the load,
 clique and slide conditions at arbitrarily large girth. A counterexample to twenty colors would also have to resist
 recolorings that change the sixteen exterior colors.
 
-\Needspace{8\baselineskip}
-\paragraph{Scope of the finite computations.}
-The computer-assisted steps in the existence proofs are the four rational
-inequalities in Table~\ref{tab:cert} and the girth-five upper bound over
-the $6{,}128$ matrices. The verifier also counts the displayed finite
-witnesses, evaluates the tree expectation and compares the first recursion
-step with direct coin enumeration. The pointwise bounds, the local-lemma
-implication, completion, the girth-six and girth-seven upper bounds, and
-the residual construction for every odd $n$ are proved above. The general
-twenty-color conjecture at maximum degree four and the prescribed-factor
-question at girth five remain open.
+\section{Limits of the local tests}\label{sec:limits}
+
+\paragraph{Counting by individual variables.}
+Let each event $A$ depend on a set $W_A$ of independent variables.
+For a set $U$ of variables let $Z(U)$ be the probability of avoiding
+all events whose scopes lie in $U$. For $v\in U$ a union bound gives
+\[
+ Z(U)\ge Z(U\setminus\{v\})-
+      \sum_{A:\,v\in W_A\subseteq U}\Pr(A)\,Z(U\setminus W_A).
+\]
+Indeed, $A$ is independent of the events supported outside $W_A$.
+By induction on $|U|$ we have $Z(U)\ge\beta Z(U\setminus\{v\})$
+whenever $0<\beta<1$ and
+$\sum_{A\ni v}\Pr(A)\beta^{-(|W_A|-1)}\le1-\beta$, where $A\ni v$
+abbreviates $v\in W_A$. Apply the previously proved ratios to delete
+the other $|W_A|-1$ variables from $U\setminus\{v\}$. If $|W_A|\le B$, at most $M$ events use each variable, and $\Pr(A)\le P$,
+the criterion is $MP\le(1-\beta)\beta^{B-1}$, maximized at
+$\beta=(B-1)/B$. It has the same threshold as optimizing
+$\mu/(1+M\mu)^B$ at $\mu=1/[M(B-1)]$. The denominator bounds the closed
+neighborhood's independent-set polynomial by a product: events using
+a given variable form a clique, and every independent set can be
+counted by picking at most one event from each such clique. For the
+underlying counting and cluster-expansion methods see~\cite{WW,BFPS}.
+
+Here the two half trees have at most $3^r-1$ interior vertices and
+$3^r$ frontier vertices sending an edge inward. Thus $B=2\cdot3^r-1$
+is valid. Relative to a fixed variable there are at most
+$4\sum_{d=0}^{r-1}3^d=2(3^r-1)$ centers at minimum endpoint distance
+less than $r$. At distance $r$ only two outgoing first steps are
+available, giving at most $2\cdot3^r$ further centers. Hence
+$M=4\cdot3^r-2$. For the depths used here the optimized threshold is
+at most $1/(2BM)<25/(68D_{\rm o})$, since
+$(1-1/B)^{B-1}\le1/2$ and $50BM>68D_{\rm o}$. Class-dependent weights
+can enter the original sum; the full-scope uniform relaxation gives
+no improvement on Table~\ref{tab:edgecert}.
+
+For a closed dependency neighborhood of size $D$ the uniform
+independent-set polynomial contains the empty set and all $D$
+singletons. Thus the ratio $\mu/\Psi(\mu)$ is strictly below $1/D$,
+and the uniform cluster-expansion test can gain at most a factor $e$
+over $1/(eD)$ for that neighborhood. At girth $18$ the two half-depth
+eight trees are disjoint. With $j=7$, the twenty-color grid in
+Table~\ref{tab:edgecert} and the disjoint-half calculation, the first
+interval alone gives
+\[
+ 170<2(50/10000)D_{\rm o}\,R_7(10,1/2,1,10)<171 .
+\]
+The quantity here is the computed upper bound times the dependency
+envelope. Even dropping the exponential factor would leave these
+particular estimates insufficient. The comparison is specific to these
+event scopes and upper bounds.
+
+\paragraph{Using more palettes.}
+At half-depth eight use the shifted-circle coupling of
+Section~\ref{sec:edge} with three to five intervals and no thinning.
+For an oriented palette of size $k\ge5$ use $T=k+1$; for $k=4$ use
+$T=4$. For the factor split both thresholds are $k+1$. The following
+are floors of the computed upper budgets $(68/25)DP$ after summing all
+palettes. Each exceeds the sufficient threshold. They place no lower
+bound on the probability that a coloring exists.
+\[
+\begin{array}{@{}lcr@{}}
+\toprule
+\text{Palette sizes}&\text{Class proportions}&\text{Floor}\\
+\midrule
+7+7+6 &(7,7,6)/20 &18{,}646{,}074\\
+7+6+6 &(7,6,6)/19 &158{,}848{,}526\\
+6+6+6 &(1,1,1)/3 &600{,}676{,}348\\
+6+6+5 &(6,6,5)/17 &1{,}312{,}177{,}629\\
+5+5+5+5 &(1,1,1,1)/4 &116{,}464{,}912\\
+4+4+4+4+4 &(1,1,1,1,1)/5 &394{,}381{,}715\\
+4+6\ \text{on a factor} &(2,3)/5 &85{,}481{,}796\\
+\bottomrule
+\end{array}
+\]
+An entire two-factor in a quartic graph of girth at least five has
+twelve conflicts at every site by \eqref{eq:identity}. Splitting into
+two spanning factors thus leaves a minimum-ten core in each. At the
+other extreme an oriented class may contain five sites of one double
+star: retain $u\to v$, the two incoming edges at $u$, the other incoming
+edge at $v$ and one outgoing edge at $v$. In the local tree their five
+tails are distinct, so this pattern in a specified equal fifth has
+probability $5^{-5}$. It forms a $K_5$, accounting for the threshold
+four in the five-palette row.
+
+\paragraph{Imposing a double-star cap.}
+At girth at least seven the maximum double-star load equals the clique
+number of $J[S]$, by the tree argument of Section~\ref{sec:edge}.
+An exact subset count on a finite tree can require this load to be at
+most $\ell$. At a vertex with selected parent bit $t$, parent load $z$
+and chosen child bits $t_i$, set $a=\sum_i t_i$ and $d=t+a$. Reject
+$z+a>\ell$ even on an omitted parent edge. For child $i$ take a pair
+$(a_i,b_i)$ of feasible descendant counts at input $(t_i,d)$ and
+put $b=\sum_i a_i$. At each retained child with specified minimum
+degree $k_i$ require $z+a+b-1+b_i\ge k_i$. Return $(a,b)$, adding
+products of child multiplicities over the feasible tuples. A leaf has a
+single empty continuation when its link meets the cap. The root has
+a virtual parent of load zero. Each subset gives exactly one tuple at
+each vertex, so induction proves the count. Direct enumeration gives
+the same counts in $24$ finite tests with $\ell=3,4,5,6$. The
+positive-probability five-site pattern explains why controlling only
+the case $\ell=4$ leaves a separate case to analyze.
+
+\paragraph{A square with twenty-three conflicts.}
+Repeated occurrences of the same queried edge in two branches cannot
+be treated as independent Bernoulli bits: the probability of two
+successes there is $p$, whereas independent copies give $p^2$.
+Short cycles can also behave differently at a single edge. On a
+triangle, the two lists in \eqref{eq:degreeupper} have a common neighbor.
+Counting that neighbor only once and allowing at most four other entries
+gives at most twenty distinct conflicts. On a square attach two new
+neighbors to each corner, then three new leaves to each new neighbor.
+The opposite edge is the only duplication for a chosen square edge,
+which has twenty-three conflicts.
+
+This value persists under substantial connectivity restrictions. Represent
+the points and lines of $\mathrm{PG}(2,3)$ by the nonzero triples of
+$\mathbb F_3^3$ normalized to have first nonzero coordinate one, in
+lexicographic order using $0,1,2$. Label the points $0,\ldots,12$ and
+the lines $13,\ldots,25$; incidence means zero dot product. In the
+incidence graph replace $(0,14),(1,13)$ by $(0,13),(1,14)$.
+The resulting graph is quartic and bipartite, hence $K_4^-$-free.
+The designated edge $(0,20)$ lies on a square and has twenty-three
+conflicts. No two vertices have three common neighbors, so it is also
+$K_{2,3}$-free. To verify $4$-vertex-connectivity, delete each triple
+of vertices and search the remaining graph from one vertex. All
+$\binom{26}{3}$ searches are connected; any smaller separating set
+would extend to a separating triple by retaining a witness on each
+side. The degree gives the matching upper bound on connectivity.
+For every pair of disjoint edges the verifier finds six unit
+augmentations between their endpoint sets with antiparallel unit
+capacities on each physical edge. Across any cut the capacity in a
+specified direction counts its physical edges once. Flow conservation
+therefore rules out a cut of size less than six with an edge on both
+sides. This proves essential $6$-edge-connectivity. Finally, two
+triangles sharing just one vertex form a bow tie. There are no three
+common neighbors of a pair and no four vertices span five edges.
+Thus the two forbidden subgraphs alone allow intersecting triangles.
+
+\paragraph{Scope of the finite calculations.}
+The existence proofs use the rational inequalities in
+Tables~\ref{tab:cert} and~\ref{tab:edgecert}. The sharp
+girth-five upper bound uses the $6{,}128$-matrix census. Direct finite
+checks also establish the properties of the switched incidence graph
+and the displayed numerical comparisons. The branch inductions,
+shared-frontier inequality, local-lemma implication, criticality and
+energy arguments, and the slide construction for every odd girth
+are proved above. The unrestricted twenty-color conjecture at maximum
+degree four and the prescribed-factor question at girth five remain open.
 
 \section*{Author contributions and use of AI}
 Peiwei Wu and Qian Peng conceived the research program, posed the high-girth
@@ -778,6 +1375,20 @@ Antigravity) contributed to proof exploration, exact rational verification
 scripting, and manuscript drafting.
 
 \begin{thebibliography}{9}
+\setlength{\itemsep}{.2\baselineskip}
+\setlength{\parsep}{0pt}
+\setlength{\parskip}{0pt}
+\bibitem{BFPS}
+R. Bissacot, R. Fern\'andez, A. Procacci and B. Scoppola,
+An improvement of the Lov\'asz local lemma via cluster expansion,
+\emph{Combin. Probab. Comput.} \textbf{20} (2011), no.~5, 709--719.
+\doi{10.1017/S0963548311000253}.
+
+\bibitem{Brooks}
+R. L. Brooks, On colouring the nodes of a network,
+\emph{Proc. Cambridge Philos. Soc.} \textbf{37} (1941), no.~2, 194--197.
+\doi{10.1017/S030500410002168X}.
+
 \bibitem{EL}
 P. Erd\H{o}s and L. Lov\'asz, Problems and results on $3$-chromatic
 hypergraphs and some related questions, in \emph{Infinite and Finite Sets},
@@ -794,10 +1405,24 @@ J.-B. Lv, X. Li and G. Yu, On strong edge-coloring of graphs with maximum
 degree $4$, \emph{Discrete Appl. Math.} \textbf{235} (2018), 142--153.
 \doi{10.1016/j.dam.2017.09.006}.
 
+\bibitem{Lovasz}
+L. Lov\'asz, On decomposition of graphs,
+\emph{Studia Sci. Math. Hungar.} \textbf{1} (1966), 237--238.
+
 \bibitem{Mao}
 C. Mao, \emph{Strong edge colouring of graphs of maximum degree four},
 online research manuscript, 2026, Theorems~3.4 and~3.14 and the
 two-factor question.
-\href{https://github.com/congyuemao/strong-edge-colouring-research/blob/main/docs/MANUSCRIPT_zh.md}{Manuscript}.
+\href{https://github.com/congyuemao/strong-edge-colouring-research/blob/HEAD/docs/MANUSCRIPT_zh.md}{Manuscript}.
+
+\bibitem{Schubr}
+S. Schubr, \emph{Strong 20-edge-colourings of graphs of maximum degree
+four: theta and cactus cores, a triangle criterion and claw-free graphs},
+preprint, 2026. \doi{10.5281/zenodo.24802844}.
+
+\bibitem{WW}
+I. M. Wanless and D. R. Wood, A general framework for hypergraph coloring,
+\emph{SIAM J. Discrete Math.} \textbf{36} (2022), no.~3, 1663--1677.
+\doi{10.1137/21M1421015}.
 \end{thebibliography}
 \end{document}

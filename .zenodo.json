@@ -58,13 +58,13 @@
     ],
     "publisher": "Zenodo",
     "publication_date": "2026-12-11",
-    "version": "2.0.0",
+    "version": "3.0.0",
     "languages": [
       {
         "id": "eng"
       }
     ],
-    "description": "<p>Every finite simple graph of maximum degree at most four admits a strong edge-coloring with twenty colors at girth at least 21, nineteen at girth at least 27, and eighteen at girth at least 39. A balanced orientation couples the assignments of the two outgoing edges at each vertex. A degree identity and pointwise bounds on rooted branches give the probabilities needed in the symmetric Lovász local lemma. The two resulting conflict classes have degeneracies at most 9 and 9, 8 and 9, or 7 and 9, respectively.</p><p>In a quartic graph of girth at least 125, every prescribed spanning two-factor splits into two classes inducing 4-degenerate conflict graphs, so ten strong colors suffice on the factor. The sharp maximum numbers of conflicts among the twelve neighbors of a factor edge are 43, 26 and 15 at girth at least five, six and seven, respectively.</p><p>For every odd n ≥ 5 a quartic graph of girth n contains 2n − 1 edges inducing a five-vertex-critical conflict graph of clique number four and maximum double-star load four. In every component of the four-color one-hole slide graph, the number of moves minus the number of states and two-color cycles is at least 2/15 times the number of states.</p>",
+    "description": "<p>Every finite simple graph of maximum degree at most four has a strong edge-coloring with twenty colors at girth at least 19, nineteen colors at girth at least 25, and eighteen colors at girth at least 37. In a quartic graph of girth at least 47, every prescribed spanning two-factor can be strongly colored with two disjoint palettes of five colors. All conflicts are measured in the ambient graph. A balanced orientation, a critical edge chosen using independent ranks, and negative correlation at a shared frontier give the girth bounds.</p><p>At arbitrary girth, twenty colors suffice if the edges whose two-sided depth-ten trees repeat a vertex induce a ten-colorable conflict graph. This holds in particular when each cycle of length at most 21 has a unicyclic induced distance-11 neighborhood and distinct such cycles are at distance at least 24. Every selected star forest in a subquartic graph admits eight strong colors. A minimum-ten conflict core of maximum selected load three has at least one fifth of its edges between vertices of selected load at least two.</p><p>The paper also establishes two-class degeneracy bounds at larger girths, sharp factor-neighborhood conflict counts of 43, 26 and 15, and a four-color slide obstruction at every odd girth at least five. A quartic, 4-vertex-connected, essentially 6-edge-connected example has 23 conflicts at an edge on a square.</p>",
     "subjects": [
       {
         "subject": "Strong edge-coloring"
@@ -80,6 +80,9 @@
       },
       {
         "subject": "Lovász local lemma"
+      },
+      {
+        "subject": "Star forests"
       }
     ],
     "rights": [
@@ -109,7 +112,7 @@
   },
   "pids": {
     "doi": {
-      "identifier": "10.5281/zenodo.25060156",
+      "identifier": "10.5281/zenodo.25065841",
       "provider": "datacite"
     }
   }

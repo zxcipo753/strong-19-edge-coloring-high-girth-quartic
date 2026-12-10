@@ -6,6 +6,8 @@ upper bounds. Finite coloring controls are separate from the existence proof.
 """
 
 import json
+from concurrent.futures import ProcessPoolExecutor
+from math import gcd
 import random
 from collections import defaultdict, deque
 from fractions import Fraction
@@ -15,6 +17,11 @@ from pathlib import Path
 
 # Point masses are upper bounds in units of 2^-256.
 Q = 1 << 256
+
+
+def require(cond, msg=""):
+    if not cond:
+        raise RuntimeError(msg)
 
 
 def factor_patterns(o, p):
@@ -34,8 +41,10 @@ def law(p):
     return (max(1 - 2 * p, 0), min(p, 1 - p), max(2 * p - 1, 0))
 
 
-def patterns(o, h, p):
-    pp = law(p)
+def patterns(o, h, p, q2=None):
+    if q2 is None:
+        q2 = max(2 * p - 1, 0)
+    pp = (1 - 2 * p + q2, p - q2, q2)
     if o == 1:  # parent edge points up, outgoing at this vertex
         directions = (0, 1, 1)
     else:
@@ -92,7 +101,7 @@ def responses(k, m, h, lo, hi, gs):
     )
 
 
-def step(x, p, k, m, kind="oriented"):
+def step(x, p, k, m, kind="oriented", q2=None):
     """Propagate conditional upper masses one physical generation toward the root."""
     nxt = {}
     mrg = {}
@@ -104,7 +113,7 @@ def step(x, p, k, m, kind="oriented"):
         for h in (0, 1):
             cases = defaultdict(Fraction)
             for dirs, bits, q in (
-                patterns(o, h, p) if kind == "oriented" else factor_patterns(o, p)
+                patterns(o, h, p, q2) if kind == "oriented" else factor_patterns(o, p)
             ):
                 tag = tuple(sorted(zip(dirs, bits)))
                 cases[tag] += q
@@ -204,7 +213,7 @@ def edge(x, y):
 def adjacency(n, edges):
     out = [set() for _ in range(n)]
     for a, b in edges:
-        assert 0 <= a < b < n and b not in out[a]
+        require(0 <= a < b < n and b not in out[a], "invalid or repeated physical edge")
         out[a].add(b)
         out[b].add(a)
     return out
@@ -259,8 +268,8 @@ def factors_and_tails(n, edges):
             split[w + n].append((v, i))
             tails[v].append(i)
             v = w
-        assert v == u
-    assert all(len(s) == 2 for s in split)
+        require(v == u, "quartic factorization invariant")
+    require(all(len(s) == 2 for s in split), "quartic factorization invariant")
     used = set()
     f = [set(), set()]
     for u in range(2 * n):
@@ -275,11 +284,16 @@ def factors_and_tails(n, edges):
             f[parity].add(i)
             parity ^= 1
             v = w
-        assert v == u and not parity
-    assert all(
-        sum(i in row for i in range(len(edges)) if v in edges[i]) == 2
-        for row in f
-        for v in range(n)
+        require(v == u and not parity, "quartic factorization invariant")
+    require(
+        (
+            all(
+                sum(i in row for i in range(len(edges)) if v in edges[i]) == 2
+                for row in f
+                for v in range(n)
+            )
+        ),
+        "quartic factorization invariant",
     )
     return f, tails
 
@@ -312,7 +326,7 @@ def cages():
             scale = next(y for y in z if y)
             row.add(index[tuple(t * scale % 3 for t in z)])
         lines.add(tuple(sorted(row)))
-    assert len(lines) == 40
+    require(len(lines) == 40, "finite incidence graph or cage data")
     w3 = [(v, 40 + j) for j, line in enumerate(sorted(lines)) for v in line]
     robertson = [edge(i, (i + 1) % 12) for i in range(12)]
     robertson += (
@@ -330,7 +344,7 @@ def cages():
         "47,62 50 61 63 - 58 - 65 66 54 - 59,66 58,64 56,62 61 58 61 64 "
         "63,65,66 - 63 - - - -"
     ).split()
-    assert len(codes) == 67
+    require(len(codes) == 67, "finite incidence graph or cage data")
     cage7 = [(i, int(j)) for i, s in enumerate(codes) if s != "-" for j in s.split(",")]
     return [
         ("Robertson", 19, robertson, 5),
@@ -373,7 +387,10 @@ def greedy_coloring(graph, sites):
         remaining.remove(v)
         for w in graph[v] & remaining:
             used[w].add(c)
-    assert all(cols[v] != cols[w] for v in cols for w in graph[v] if w in cols)
+    require(
+        all(cols[v] != cols[w] for v in cols for w in graph[v] if w in cols),
+        "greedy_coloring: all(cols[v] != cols[w] for v in cols for w in graph[v] if w in cols)",
+    )
     return len(set(cols.values()))
 
 
@@ -460,9 +477,12 @@ def test_controls():
         adj = adjacency(n, edges)
         g = girth(adj)
         J = conflicts(adj, edges)
-        assert all(len(row) == 4 for row in adj)
+        require(
+            all(len(row) == 4 for row in adj),
+            "finite graph coloring or conflict bounds",
+        )
         if expected_g:
-            assert expected_g == g, (name, g)
+            require(expected_g == g, (name, g))
         ff, tails = factors_and_tails(n, edges)
         local = []
         for part in ff:
@@ -471,12 +491,19 @@ def test_controls():
                 z = sum(len(J[f] & N) for f in N) // 2
                 local.append(z)
                 if g >= 5:
-                    assert len(N) == 12 and 15 <= z <= (
-                        43 if g == 5 else 26 if g == 6 else 15
+                    require(
+                        (
+                            len(N) == 12
+                            and 15 <= z <= (43 if g == 5 else 26 if g == 6 else 15)
+                        ),
+                        "finite graph coloring or conflict bounds",
                     )
         tested = greedy_coloring(J, range(len(J)))
         if name == "C5 blow-up":
-            assert tested == 20 and all(len(x) == 19 for x in J)
+            require(
+                tested == 20 and all(len(x) == 19 for x in J),
+                "finite graph coloring or conflict bounds",
+            )
         if name == "C11(1,3)":
             witness = [
                 (0, 8),
@@ -492,34 +519,67 @@ def test_controls():
                 (7, 10),
             ]
             part = {edges.index(e) for e in witness}
-            assert all(sum(v in e for e in witness) == 2 for v in range(11))
-            assert all(len(J[e] & part) == 10 for e in part)
+            require(
+                all(sum(v in e for e in witness) == 2 for v in range(11)),
+                "finite graph coloring or conflict bounds",
+            )
+            require(
+                all(len(J[e] & part) == 10 for e in part),
+                "finite graph coloring or conflict bounds",
+            )
         if name == "PG(2,3)":
             for sub, expected_count, expected_load, expected_range in [
                 ([18, 27, 28, 31, 36, 37, 39, 47, 49], 3240, 4, (48, 120)),
-                ([17, 23, 25, 27, 28, 35, 38, 42, 43, 45, 47, 48, 50], 54360, 3, (24, 408)),
+                (
+                    [17, 23, 25, 27, 28, 35, 38, 42, 43, 45, 47, 48, 50],
+                    54360,
+                    3,
+                    (24, 408),
+                ),
             ]:
                 sites = set(sub)
                 loads = [sum(v in edges[i] for i in sites) for v in range(n)]
-                load = max(loads[a] + loads[b] - int(i in sites)
-                           for i, (a, b) in enumerate(edges))
-                clique = max(len(cl) for r in range(1, len(sub) + 1)
-                             for cl in combinations(sub, r)
-                             if all(b in J[a] for a, b in combinations(cl, 2)))
+                load = max(
+                    loads[a] + loads[b] - int(i in sites)
+                    for i, (a, b) in enumerate(edges)
+                )
+                clique = max(
+                    len(cl)
+                    for r in range(1, len(sub) + 1)
+                    for cl in combinations(sub, r)
+                    if all(b in J[a] for a, b in combinations(cl, 2))
+                )
                 counts = [count_colorable(J, sub, k) for k in (4, 5)]
                 deletions = [count_colorable(J, sites - {v}, 4) for v in sub]
-                assert counts == [0, expected_count]
-                assert (min(deletions), max(deletions)) == expected_range
-                assert load == clique == expected_load
-                control = dict(edge_indices=sub, clique_number=clique, max_load=load,
-                               four_colorings=counts[0], five_colorings=counts[1],
-                               four_colorings_after_deletion=deletions)
+                require(
+                    counts == [0, expected_count],
+                    "finite graph coloring or conflict bounds",
+                )
+                require(
+                    (min(deletions), max(deletions)) == expected_range,
+                    "finite graph coloring or conflict bounds",
+                )
+                require(
+                    load == clique == expected_load,
+                    "finite graph coloring or conflict bounds",
+                )
+                control = dict(
+                    edge_indices=sub,
+                    clique_number=clique,
+                    max_load=load,
+                    four_colorings=counts[0],
+                    five_colorings=counts[1],
+                    four_colorings_after_deletion=deletions,
+                )
                 if len(sub) == 9:
                     induced = [{j for j, v in enumerate(sub) if v in J[u]} for u in sub]
                     component = slide_census(induced, (-1, 0, 2, 1, 1, 3, 0, 3, 2))
-                    assert component == (648, 912, 72)
-                    control['slide_component_V_E_F2'] = component
-                projective_plane['D' + str(len(sub))] = control
+                    require(
+                        component == (648, 912, 72),
+                        "finite graph coloring or conflict bounds",
+                    )
+                    control["slide_component_V_E_F2"] = component
+                projective_plane["D" + str(len(sub))] = control
         for _ in range(12):
             A = set()
             for i, j in tails:
@@ -537,9 +597,14 @@ def test_controls():
                             d[v] += 1
                     for e in left:
                         u, v = edges[e]
-                        assert sum(d[w] for w in adj[u] - {v}) + sum(
-                            d[w] for w in adj[v] - {u}
-                        ) == len(J[e] & left)
+                        require(
+                            (
+                                sum(d[w] for w in adj[u] - {v})
+                                + sum(d[w] for w in adj[v] - {u})
+                                == len(J[e] & left)
+                            ),
+                            "finite graph coloring or conflict bounds",
+                        )
         print(
             "  %-14s n=%3d  girth=%d  factor-neighborhood=%d..%d  verified greedy colors=%d"
             % (name, n, g, min(local), max(local), tested)
@@ -608,7 +673,7 @@ def optimize(mat, best):
         d[u] += 1
         d[v] += 1
     near = [(u, v) for u, v, c in fixed if c and (u, v) != (0, 1)]
-    assert len(near) == 12
+    require(len(near) == 12, "factor-neighborhood optimizer")
 
     def conf(e, f):
         u, v = e
@@ -727,38 +792,49 @@ def local_census():
         es = [edge(a, b) for a, b, _ in data]
         n = 1 + max(max(e) for e in es)
         adj = adjacency(n, es)
-        assert girth(adj) == g
+        require(girth(adj) == g, "sharp-neighborhood census")
         for color in range(2):
-            assert all(
-                sum(v in (a, b) for a, b, c in data if c == color) <= 2
-                for v in range(n)
+            require(
+                (
+                    all(
+                        sum(v in (a, b) for a, b, c in data if c == color) <= 2
+                        for v in range(n)
+                    )
+                ),
+                "sharp-neighborhood census",
             )
         J = conflicts(adj, [e for e, (_, _, color) in zip(es, data) if color])
         N = J[0]
         twice_count = sum(len(J[i] & N) for i in N)
-        assert len(N) == 12 and twice_count == 2 * target
+        require(len(N) == 12 and twice_count == 2 * target, "sharp-neighborhood census")
         witnesses[str(g)] = twice_count // 2
     mats = list(templates())
-    assert len(mats) == 6128
+    require(len(mats) == 6128, "sharp-neighborhood census")
     for mat in mats:
         upper, witness = optimize(mat, 43)
-        assert upper == 43 and witness is None
-    assert sum([3, 3, 2, 2, 2]) == 12
-    assert (
-        min(
-            sum(d * (d - 1) // 2 for d in row)
-            for row in product(range(4), repeat=5)
-            if sum(row) == 12
-        )
-        == 9
+        require(upper == 43 and witness is None, "sharp-neighborhood census")
+    require(sum([3, 3, 2, 2, 2]) == 12, "sharp-neighborhood census")
+    require(
+        (
+            min(
+                sum(d * (d - 1) // 2 for d in row)
+                for row in product(range(4), repeat=5)
+                if sum(row) == 12
+            )
+            == 9
+        ),
+        "sharp-neighborhood census",
     )
     print("  girth 5: 6128 templates, maximum 43; girth 6: maximum 26; girth >=7: 15")
-    return dict(girth_five_matrices=len(mats), sharp_witnesses=witnesses,
-                girth_at_least_seven=1 + 2 * (5 + 2))
+    return dict(
+        girth_five_matrices=len(mats),
+        sharp_witnesses=witnesses,
+        girth_at_least_seven=1 + 2 * (5 + 2),
+    )
 
 
 def odd_residual(n):
-    assert n >= 5 and n % 2
+    require(n >= 5 and n % 2, "critical odd-cycle construction")
     host = [edge(i, (i + 1) % n) for i in range(n)]
     sites = []
     groups = []
@@ -772,9 +848,16 @@ def odd_residual(n):
                 sites.append(f)
         groups.append(row)
     J = conflicts(adjacency(3 * n, host), sites)
-    assert all(
-        j in J[i] if (sites[i][0] - sites[j][0]) % n in (0, 1, n - 1) else j not in J[i]
-        for i, j in combinations(range(len(sites)), 2)
+    require(
+        (
+            all(
+                j in J[i]
+                if (sites[i][0] - sites[j][0]) % n in (0, 1, n - 1)
+                else j not in J[i]
+                for i, j in combinations(range(len(sites)), 2)
+            )
+        ),
+        "critical odd-cycle construction",
     )
 
     # Two independent sets from each of two even paths after deleting one entire group.
@@ -786,10 +869,13 @@ def odd_residual(n):
         colors = [-1] * len(sites)
         for i, row in enumerate(groups):
             live = [v for v in row if v != h]
-            assert len(live) == len(masks[i])
+            require(len(live) == len(masks[i]), "critical odd-cycle construction")
             for v, c in zip(live, masks[i]):
                 colors[v] = c
-        assert all(colors[u] != colors[v] for u in range(len(J)) for v in J[u])
+        require(
+            all(colors[u] != colors[v] for u in range(len(J)) for v in J[u]),
+            "critical odd-cycle construction",
+        )
         return tuple(colors)
 
     for h in range(len(sites)):
@@ -798,7 +884,10 @@ def odd_residual(n):
     for u, v in sites:
         d[u] += 1
         d[v] += 1
-    assert max(d[u] + d[v] - int((u, v) in sites) for u, v in host) == 4
+    require(
+        max(d[u] + d[v] - int((u, v) in sites) for u, v in host) == 4,
+        "critical odd-cycle construction",
+    )
     return J, deletion(0)
 
 
@@ -853,10 +942,10 @@ def controls_residual():
         J, s = odd_residual(n)
         if n <= 7:
             v, e, f2 = slide_census(J, s)
-            assert 15 * (e - v - f2) >= 2 * v
+            require(15 * (e - v - f2) >= 2 * v, "slide surplus or tree expectation")
             components[str(n)] = (v, e, f2)
             print("  odd cycle length %d: (V,E,F2) = %s" % (n, (v, e, f2)))
-    assert Fraction(2, 15) > Fraction(27, 323)
+    require(Fraction(2, 15) > Fraction(27, 323), "slide surplus or tree expectation")
     # Explicit tree moment: sites in the root neighborhood read all their own neighbors.
     physical = [(0, 1)]
     red = [True]
@@ -873,7 +962,7 @@ def controls_residual():
     fg = [e for e, c in zip(physical, red) if c]
     J = conflicts(adjacency(nn, physical), fg)
     N = sorted(J[0])
-    assert len(N) == 12
+    require(len(N) == 12, "slide surplus or tree expectation")
     total = Fraction()
     for k in range(2, len(N) + 1):
         for row in combinations(N, k):
@@ -884,7 +973,7 @@ def controls_residual():
                 (-1) ** k * Fraction(1, 10 ** (k - 1)) * Fraction(9, 10) ** len(union)
             )
     bound = Fraction(51, 10) * Fraction(9, 10) ** 12
-    assert 0 < total < bound < 3
+    require(0 < total < bound < 3, "slide surplus or tree expectation")
     print("  iid ten-color tree saving =", total)
     return components, str(total)
 
@@ -939,9 +1028,12 @@ def test_messages():
             actual = sum(index[edge(v, w)] in C for w in children)
             Bactual = sum(d[w] - int(index[edge(v, w)] in C) for w in children)
             if d[u] <= s:
-                assert actual <= out[1] and Bactual <= out[2]
+                require(
+                    actual <= out[1] and Bactual <= out[2],
+                    "branch inequality on an explicit core",
+                )
             if d[u] <= max(0, s - 1):
-                assert actual <= out[0]
+                require(actual <= out[0], "branch inequality on an explicit core")
             return out
 
         for v in range(n):
@@ -956,8 +1048,11 @@ def test_messages():
             v += n - 1
             edges.extend(edge(x, y) for x, y in zip(path, path[1:]))
         adj = adjacency(v, edges)
-        assert girth(adj) == 3 * n
-        assert greedy_coloring(conflicts(adj, edges), range(len(edges))) <= 18
+        require(girth(adj) == 3 * n, "branch inequality on an explicit core")
+        require(
+            greedy_coloring(conflicts(adj, edges), range(len(edges))) <= 18,
+            "branch inequality on an explicit core",
+        )
 
 
 def check_first_layer():
@@ -1018,11 +1113,11 @@ def check_first_layer():
         for k, m in cases:
             direct = Fraction(hits[k, m], 2 ** len(coins))
             optimized = root_probabilities(k, Fraction(1, 2), m, (1,), kind)[1]
-            assert direct == optimized, (kind, k, m, direct, optimized)
+            require(direct == optimized, (kind, k, m, direct, optimized))
     print("  two-level independent-coin enumeration agrees with the root calculation")
 
 
-def certified_rows():
+def degeneracy_certificates():
     certificates = []
     rows = [
         (
@@ -1069,25 +1164,41 @@ def certified_rows():
                 for height, mass in root_probabilities(k, p, m, heights, kind).items():
                     total[height] += mult * mass
                     if height == j:
-                        summands.append(dict(k=k, p=str(p), m=m, multiplicity=mult,
-                                             root_probability_upper=str(mass)))
+                        summands.append(
+                            dict(
+                                k=k,
+                                p=str(p),
+                                m=m,
+                                multiplicity=mult,
+                                root_probability_upper=str(mass),
+                            )
+                        )
         if 11 in total:
             at25 = 3 * (2 * 3**24 - 1) * total[11]
             print(
-                "  nineteen-color certificate at girth 25 lies between",
+                "  vertex-rooted degeneracy budget at girth 25 lies between",
                 at25 // 1,
                 "and",
                 at25 // 1 + 1,
             )
-            assert at25 > 1
+            require(at25 > 1, "vertex-rooted local-lemma budget")
         verified = 3 * dplus * total[j]
-        assert 0 < verified < bound < 1, (label, verified, bound)
+        require(0 < verified < bound < 1, (label, verified, bound))
         rounded = ceil_div(verified.numerator * 10**9, verified.denominator)
-        assert rounded == reported_ceiling
-        certificates.append(dict(conclusion=label, model=kind, girth=2*j+3, height=j,
-                                 dependency_count_including_self=dplus, root_terms=summands,
-                                 three_D_P_upper=str(verified),
-                                 billionths_rounded_up=rounded, strict_bound=str(bound)))
+        require(rounded == reported_ceiling, "vertex-rooted local-lemma budget")
+        certificates.append(
+            dict(
+                conclusion=label,
+                model=kind,
+                girth=2 * j + 3,
+                height=j,
+                dependency_count_including_self=dplus,
+                root_terms=summands,
+                three_D_P_upper=str(verified),
+                billionths_rounded_up=rounded,
+                strict_bound=str(bound),
+            )
+        )
         print(
             "  %s: girth %d, 3*D*P <= %d/10^9 < %s"
             % (label, 2 * j + 3, rounded, bound),
@@ -1096,21 +1207,1005 @@ def certified_rows():
     return certificates
 
 
+@lru_cache(maxsize=70000)
+def subset_responses(k, m, h, high, low, positive):
+    d = len(positive)
+    cap = h + d
+    # m is the natural cap. A concrete pattern exceeding it is impossible.
+    # Omitting an available child replaces its L bound by O; the loss is L - O.
+    table = []
+    for a in range(d + 1):
+        for C in combinations(range(d), a):
+            lost = sum(positive[i][0] for i in range(d) if i not in C)
+            B = min((positive[i][1] for i in C), default=0)
+            table.append((a, lost, B))
+    out = []
+    for flag in (0, h):
+        V = []
+        for s in range(m + 1):
+            best = 0
+            bmax = 0
+            for a, lost, br in table:
+                b = high if flag + a == cap else low - lost
+                if a and s + a + b - 1 + br < k:
+                    continue
+                if a > best:
+                    best = a
+                if b > bmax:
+                    bmax = b
+            V.append((best, bmax))
+        out.append(V)
+    off, on = out
+    return tuple(
+        (off[max(0, s - 1)][0], on[max(0, s - 1)][0], on[s][0], on[s][1])
+        for s in range(m + 1)
+    )
+
+
+def subset_step(X, p, k, m, kind, q2):
+    rows = {}
+    for (s, o, h), tab in X.items():
+        r = defaultdict(int)
+        for (off, lo, hi, b), w in tab.items():
+            r[hi, lo, (lo - off, b) if h else None] += w
+        rows[s, o, h] = r
+    Y = {}
+    for o, h in product(range(2), repeat=2):
+        if kind == "factor" and not o and h:
+            for s in range(m + 1):
+                Y[s, o, h] = {(0, 0, 0, 0): Q}
+            continue
+        groups = defaultdict(Fraction)
+        for dirs, bits, pr in (
+            factor_patterns(o, p) if kind == "factor" else patterns(o, h, p, q2)
+        ):
+            groups[tuple(sorted(zip(dirs, bits)))] += pr
+        total = [defaultdict(int) for _ in range(m + 1)]
+        for tag, pr in groups.items():
+            cap = h + sum(b for o, b in tag)
+            require(cap <= m, "nextstep: cap <= m")
+            l, r, t = [rows[cap, o, b] for o, b in tag]
+            gh = defaultdict(int)
+            for (u, v, g), w in l.items():
+                for (U, V, G), z in r.items():
+                    gh[
+                        u + U, v + V, tuple(sorted(x for x in (g, G) if x is not None))
+                    ] += w * z
+            allg = defaultdict(int)
+            for (u, v, g), w in gh.items():
+                for (U, V, G), z in t.items():
+                    allg[
+                        u + U, v + V, tuple(sorted(g + (G,))) if G is not None else g
+                    ] += w * z
+            acc = [defaultdict(int) for _ in total]
+            for (u, v, g), w in allg.items():
+                for tar, key in zip(acc, subset_responses(k, m, h, u, v, g)):
+                    tar[key] += w
+            den = Q**2 * pr.denominator
+            for tar, src in zip(total, acc):
+                for key, w in src.items():
+                    tar[key] += ceil_div(w * pr.numerator, den)
+        for s, row in enumerate(total):
+            Y[s, o, h] = row
+    return Y
+
+
+def project(X):
+    res = {}
+    for loc, row in X.items():
+        r = defaultdict(int)
+        for (o, l, a, b), w in row.items():
+            r[l, a, b] += w
+        res[loc] = r
+    return res
+
+
+def mass_add(rows):
+    mult = 1
+    for coeff, r in rows:
+        mult = mult * coeff.denominator // gcd(mult, coeff.denominator)
+    total = defaultdict(int)
+    for coeff, r in rows:
+        weight = coeff.numerator * (mult // coeff.denominator)
+        for key, n in r.items():
+            total[key] += n * weight
+    return dict(total), mult
+
+
+def half_rows(x, p, m, k, o, kind, q2):
+    rows = {}
+    groups = defaultdict(Fraction)
+    for dirs, bits, q in (
+        patterns(o, 1, p, q2) if kind == "oriented" else factor_patterns(1, p)
+    ):
+        groups[tuple(sorted(zip(dirs, bits)))] += q
+    for s in range(1, m + 1):
+        a = s - 1
+        parts = []
+        for tag, q in groups.items():
+            if sum(b for _, b in tag) < a:
+                continue
+            items = []
+            for t, b in tag:
+                R = defaultdict(int)
+                for (_, A, B), w in x[s, t, b].items():
+                    R[A, B if b else -1] += w
+                items.append(R)
+            temp = defaultdict(int)
+            # First two child sums need only keep the a largest eligible scores.
+            pair = defaultdict(int)
+            for (u, b), w in items[0].items():
+                for (v, c), z in items[1].items():
+                    pair[u + v, tuple(sorted((b, c), reverse=True)[:a])] += w * z
+            for (u, bs), w in pair.items():
+                for (v, c), z in items[2].items():
+                    bsum = u + v
+                    minimum = (
+                        k + 1 - a - bsum - sorted(bs + (c,), reverse=True)[a - 1]
+                        if a
+                        else 0
+                    )
+                    temp[bsum, max(0, minimum)] += w * z
+            parts.append((q, temp))
+        sums, den = mass_add(parts)
+        for z in range(1, m + 1):
+            r = defaultdict(int)
+            for (b, least), w in sums.items():
+                if least <= z:
+                    r[b] += w
+            rows[s, z] = (r, den)
+    return rows
+
+
+def root_bound(
+    k,
+    p0,
+    survival,
+    height,
+    threshold,
+    kind="oriented",
+    refined=0,
+    independent=False,
+    maximum_load=None,
+):
+    """Probability conditional on the central rank, including its raw class probability."""
+    p = p0 * survival
+    q2 = max(Fraction(), 2 * p0 - 1) * survival**2
+    natural = 2 if kind == "factor" else (3 if p0 <= Fraction(1, 2) else 4)
+    m = natural if maximum_load is None else maximum_load
+    require(not refined or m == natural, "refinement requires the natural load cap")
+    state = {}
+    for s, o, h in product(range(m + 1), range(2), range(2)):
+        if kind == "factor":
+            a, b = 2 - o, (5 if o else 4)
+        elif p0 <= Fraction(1, 2):
+            a = (3 - int(independent) * h) if o else 2
+            b = 8 if o else 7
+        else:
+            a, b = 3, 9
+        state[s, o, h] = {(a, a, a, b) if refined else (a, a, b): Q}
+    for level in range(height):
+        if level < refined:
+            state = subset_step(state, p, k, m, kind, q2)
+            if level + 1 == refined:
+                state = project(state)
+        else:
+            state = step(state, p, k, m, kind, q2)
+    left = half_rows(state, p, m, k, 1, kind, q2)
+    right = left if kind == "factor" else half_rows(state, p, m, k, 0, kind, q2)
+    probability = Fraction()
+    for s, z in product(range(1, m + 1), repeat=2):
+        xs, den_l = left[s, z]
+        ys, den_r = right[z, s]
+        target = threshold + 2 - s - z
+        if independent or kind == "factor":
+            mass = sum(
+                u * v for a, u in xs.items() for b, v in ys.items() if a + b >= target
+            )
+        else:
+            # Cover the slanted constraint by its minimal upper rectangles.
+            corners = sorted((a, b) for a in xs for b in ys if a + b >= target)
+            last_b = None
+            mass = 0
+            for a, b in corners:
+                if last_b is not None and b >= last_b:
+                    continue
+                last_b = b
+                mass += sum(w for i, w in xs.items() if i >= a) * sum(
+                    w for i, w in ys.items() if i >= b
+                )
+        probability += Fraction(mass, den_l * den_r)
+    return p0 * probability / Q**6
+
+
+def covering_dependency(r, kind):
+    return (3 if kind == "factor" else 4) * 3 ** (2 * r) - 2
+
+
+def forest_pattern_checks():
+    # All rank-bin joint laws and conditional physical patterns normalize exactly.
+    for p0 in (Fraction(1, 5), Fraction(1, 2), Fraction(5237, 10000)):
+        for f in (Fraction(1), Fraction(91, 100)):
+            p = p0 * f
+            q2 = max(0, 2 * p0 - 1) * f * f
+            require(q2 <= p * p, "rank law or shared-frontier inequality")
+            for o, h in product(range(2), repeat=2):
+                cases = list(patterns(o, h, p, q2))
+                require(
+                    sum(w for _, _, w in cases) == 1,
+                    "rank law or shared-frontier inequality",
+                )
+                require(
+                    all(w > 0 for _, _, w in cases),
+                    "rank law or shared-frontier inequality",
+                )
+    # Independently enumerate the rectangle bound under three shared tail pairs.
+    for p, q2 in (
+        (Fraction(1, 2), 0),
+        (Fraction(2, 5), 0),
+        (Fraction(3, 5), Fraction(1, 5)),
+    ):
+        pair = (1 - 2 * p + q2, p - q2, p - q2, q2)
+        for a, b in product(range(4), repeat=2):
+            joint = left = right = Fraction()
+            for outcomes in product(range(4), repeat=3):
+                w = pair[outcomes[0]] * pair[outcomes[1]] * pair[outcomes[2]]
+                first = sum(x >> 1 for x in outcomes) >= a
+                second = sum(x & 1 for x in outcomes) >= b
+                joint += w * (first and second)
+                left += w * first
+                right += w * second
+            require(joint <= left * right, "rank law or shared-frontier inequality")
+
+
+def pointwise_control(adj, edges, J, tails, raw, k, m):
+    """Compare the subset transfer and root inequalities with an actual global core."""
+    kept = core(J, raw, k)
+    if not kept:
+        return 0
+    index = {e: i for i, e in enumerate(edges)}
+    tail = {i: v for v, row in enumerate(tails) for i in row}
+    load = [sum(index[edge(v, w)] in kept for w in ns) for v, ns in enumerate(adj)]
+
+    @lru_cache(None)
+    def branch(u, v, s, height):
+        site = index[edge(u, v)]
+        h = int(site in raw)
+        o = int(tail[site] == v)
+        child = sorted(adj[v] - {u})
+        if height == 0:
+            a, b = (3 if o else 2, 8 if o else 7) if m == 3 else (3, 9)
+            out = (a, a, a, b)
+        else:
+            tags = [int(index[edge(v, w)] in raw) for w in child]
+            cap = h + sum(tags)
+            subs = [branch(v, w, cap, height - 1) for w in child]
+            extra = tuple(
+                sorted(
+                    (lo - off, B) for tag, (off, lo, hi, B) in zip(tags, subs) if tag
+                )
+            )
+            out = subset_responses(
+                k, m, h, sum(row[2] for row in subs), sum(row[1] for row in subs), extra
+            )[s]
+        actual = sum(index[edge(v, w)] in kept for w in child)
+        B = sum(load[w] - int(index[edge(v, w)] in kept) for w in child)
+        if load[u] <= s:
+            require(
+                actual <= out[2] and B <= out[3], "pointwise bound on a realized core"
+            )
+        if load[u] <= max(0, s - 1):
+            require(actual <= out[1], "pointwise bound on a realized core")
+            if site not in kept:
+                require(actual <= out[0], "pointwise bound on a realized core")
+        return out
+
+    for i in kept:
+        u, v = edges[i]
+        V = []
+        for a, b in ((u, v), (v, u)):
+            children = sorted(adj[a] - {b})
+            rows = [branch(a, w, load[a], 2) for w in children]
+            grants = sorted(
+                (row[3] for w, row in zip(children, rows) if index[edge(a, w)] in raw),
+                reverse=True,
+            )
+            count = load[a] - 1
+            val = sum(row[2] for row in rows)
+            require(count <= len(grants), "pointwise bound on a realized core")
+            require(
+                not count or load[b] + count + val - 1 + grants[count - 1] >= k,
+                "pointwise bound on a realized core",
+            )
+            V.append(val)
+        require(
+            load[u] + load[v] - 2 + sum(V) >= len(J[i] & kept),
+            "pointwise bound on a realized core",
+        )
+    return len(kept)
+
+
+def fixture_checks():
+    graphs = cages()
+    blow = sorted(
+        {
+            edge(2 * i + a, 2 * ((i + 1) % 5) + b)
+            for i, a, b in product(range(5), range(2), range(2))
+        }
+    )
+    graphs.insert(0, ("C5 blow-up", 10, blow, 4))
+    for multi in (False, True):
+        n, es = quartic_block_graph(multi)
+        graphs.append(("G" + str(n), n, es, 4))
+    for n in (28, 60, 100):
+        rng = random.Random(1705 + n)
+        base = {edge(i, (i + 1) % n) for i in range(n)}
+        while True:
+            perm = rng.sample(range(n), n)
+            other = {edge(perm[i - 1], perm[i]) for i in range(n)}
+            if base.isdisjoint(other):
+                break
+        graphs.append(("random " + str(n), n, base | other, None))
+    rng = random.Random(317053)
+    for name, n, es, g0 in graphs:
+        es = sorted(es)
+        adj = adjacency(n, es)
+        g = girth(adj)
+        require(
+            g and (not g0 or g == g0) and all(len(row) == 4 for row in adj),
+            "edge-rooted finite graph control",
+        )
+        J = conflicts(adj, es)
+        factors, tails = factors_and_tails(n, es)
+        sites = set(range(len(es)))
+        colored = greedy_coloring(J, sites)
+        if name == "C5 blow-up":
+            require(
+                colored == 20 and all(len(row) == 19 for row in J),
+                "edge-rooted finite graph control",
+            )
+        if g >= 5:
+            require(
+                all(len(J[e] & F) == 12 for F in factors for e in F),
+                "edge-rooted finite graph control",
+            )
+        hits = 0
+        for trial in range(5):
+            # Distinct outgoing classes obtained by points half a circle apart.
+            # Test two-, three-, four- and five-class partitions.
+            weights = (
+                (19, 21),
+                (14, 14, 12),
+                (14, 13, 13),
+                (10, 10, 10, 10),
+                (8, 8, 8, 8, 8),
+            )[trial]
+            groups = [set() for w in weights]
+            for a, b in tails:
+                x = rng.randrange(40)
+                for i, pos in ((a, x), (b, (x + 20) % 40)):
+                    endpoint = 0
+                    for c, weight in enumerate(weights):
+                        endpoint += weight
+                        if pos < endpoint:
+                            groups[c].add(i)
+                            break
+            for c, S in enumerate(groups):
+                d = [
+                    sum(i in S for i in range(len(es)) if v in es[i]) for v in range(n)
+                ]
+                for i in S:
+                    a, b = es[i]
+                    upper = sum(d[x] for x in adj[a] - {b}) + sum(
+                        d[x] for x in adj[b] - {a}
+                    )
+                    require(len(J[i] & S) <= upper, "edge-rooted finite graph control")
+                    if g >= 5:
+                        require(
+                            len(J[i] & S) == upper, "edge-rooted finite graph control"
+                        )
+                m = 3 if weights[c] <= 20 else 4
+                require(max(d) <= m, "edge-rooted finite graph control")
+                if m == 3:
+                    require(
+                        (
+                            all(
+                                d[a] + d[b] - int(i in S) <= 5
+                                for i, (a, b) in enumerate(es)
+                            )
+                        ),
+                        "edge-rooted finite graph control",
+                    )
+                if trial <= 1:
+                    hits += pointwise_control(adj, es, J, tails, S, 4 + c, m)
+        require(hits, "edge-rooted finite graph control")
+        print(
+            "  %-12s n=%3d  girth=%d  checked coloring=%2d  rooted core checks=%d"
+            % (name, n, g, colored, hits)
+        )
+
+
+def small_obstructions():
+    # Two trees of selected spokes create K6 even when every selected load is three.
+    es = [(0, 1)] + [(0, i) for i in (2, 3, 4)] + [(1, i) for i in (5, 6, 7)]
+    selected = es[1:]
+    J = conflicts(adjacency(8, es), selected)
+    require(all(len(row) == 5 for row in J), "small conflict-graph obstruction")
+    # Saturate each neighbor of a square edge locally; its conflict degree is 23.
+    es = [(0, 1), (1, 2), (2, 3), (0, 3)]
+    for v in range(4):
+        es.extend((v, 4 + 2 * v + i) for i in range(2))
+    for v in range(4, 12):
+        es.extend((v, 12 + 3 * (v - 4) + i) for i in range(3))
+    require(
+        len(conflicts(adjacency(36, es), es)[0]) == 23,
+        "small conflict-graph obstruction",
+    )
+    bow = [(0, 1), (0, 2), (1, 2), (0, 3), (0, 4), (3, 4)]
+    a = adjacency(5, bow)
+    require(
+        [
+            c
+            for c in combinations(range(5), 3)
+            if all(y in a[x] for x, y in combinations(c, 2))
+        ]
+        == [(0, 1, 2), (0, 3, 4)],
+        "intersecting triangles",
+    )
+    require(
+        all(len(a[x] & a[y]) <= 2 for x, y in combinations(range(5), 2)),
+        "small conflict-graph obstruction",
+    )
+    require(
+        (
+            all(
+                sum(edge(x, y) in bow for x, y in combinations(S, 2)) < 5
+                for S in combinations(range(5), 4)
+            )
+        ),
+        "small conflict-graph obstruction",
+    )
+    # Every odd cycle of length >=5 maps to C5 by 2-step backtracks.
+    for n in range(5, 30, 2):
+        mapping = [0, 1, 2, 3, 4] + [x for _ in range((n - 5) // 2) for x in (0, 4)]
+        pairs = [{i, (i + 2) % 5} for i in mapping]
+        require(
+            all(not (pairs[i - 1] & pairs[i]) for i in range(n)),
+            "small conflict-graph obstruction",
+        )
+
+
+def exact_tree_loads():
+    """Exact subset DP on small physical trees, checked by independent direct enumeration."""
+    es = [
+        (0, 1),
+        (0, 2),
+        (0, 3),
+        (0, 4),
+        (1, 5),
+        (1, 6),
+        (1, 7),
+        (2, 8),
+        (2, 9),
+        (5, 10),
+    ]
+    adj = adjacency(11, es)
+    J = conflicts(adj, es)
+    index = {e: i for i, e in enumerate(es)}
+    rng = random.Random(348189)
+    for trial in range(24):
+        raw = {i for i in range(len(es)) if rng.randrange(5)} | {0}
+        target = {0: trial % 7, 1: 2 + trial % 3, 4: 3}
+        limit = 3 + trial % 4
+
+        @lru_cache(None)
+        def table(u, v, parent_bit, parent_load):
+            children = sorted(adj[v] - {u})
+            ids = [index[edge(v, w)] for w in children]
+            counts = defaultdict(int)
+            options = [(1,) if i == 0 else (0, 1) if i in raw else (0,) for i in ids]
+            for active in product(*options):
+                a = sum(active)
+                load = parent_bit + a
+                if u >= 0 and parent_load + a > limit:
+                    continue
+                branches = [table(v, w, t, load) for w, t in zip(children, active)]
+                for outcome in product(*(row.items() for row in branches)):
+                    b = sum(key[0] for key, n in outcome)
+                    if any(
+                        t and parent_load + a + b - 1 + key[1] < target.get(i, 0)
+                        for t, i, (key, n) in zip(active, ids, outcome)
+                    ):
+                        continue
+                    ways = 1
+                    for key, n in outcome:
+                        ways *= n
+                    counts[a, b] += ways
+            return counts
+
+        total = sum(table(-1, 0, 0, 0).values())
+        brute = 0
+        for subset in product((0, 1), repeat=len(raw) - 1):
+            S = {i for i, bit in zip(sorted(raw - {0}), subset) if bit} | {0}
+            degrees = [sum(v in es[i] for i in S) for v in range(11)]
+            if all(
+                degrees[a] + degrees[b] - int(i in S) <= limit
+                for i, (a, b) in enumerate(es)
+            ):
+                brute += all(len(J[i] & S) >= k for i, k in target.items() if i in S)
+        require(total == brute, (trial, total, brute))
+    print(
+        "  exact load-constrained subset counts agree in 24 tree instances", flush=True
+    )
+
+
+def model_screens():
+    """Evaluate the full-scope local lemma envelopes on the listed palette splits."""
+    budgets = {}
+    F = Fraction
+    models = (
+        ("7+7+6", ((7, F(7, 20)), (7, F(7, 20)), (6, F(3, 10))), "oriented"),
+        ("7+6+6", ((7, F(7, 19)), (6, F(6, 19)), (6, F(6, 19))), "oriented"),
+        ("6+6+6", ((6, F(1, 3)),) * 3, "oriented"),
+        ("6+6+5", ((6, F(6, 17)), (6, F(6, 17)), (5, F(5, 17))), "oriented"),
+        ("5+5+5+5", ((5, F(1, 4)),) * 4, "oriented"),
+        ("4+4+4+4+4", ((4, F(1, 5)),) * 5, "oriented"),
+        ("factor 4+6", ((4, F(2, 5)), (6, F(3, 5))), "factor"),
+    )
+    memo = {}
+    expected_floors = (
+        18646074,
+        158848526,
+        600676348,
+        1312177629,
+        116464912,
+        394381715,
+        85481796,
+    )
+    for (name, classes, kind), expected in zip(models, expected_floors):
+        total = Fraction()
+        for k, p in classes:
+            threshold = k + (k >= 5 or kind == "factor")
+            key = (k, p, kind, threshold)
+            if key not in memo:
+                memo[key] = root_bound(k, p, F(1), 7, threshold, kind)
+            total += memo[key]
+        bound = F(68, 25) * covering_dependency(8, kind) * total
+        require(bound // 1 == expected, (name, bound, expected))
+        budgets[name] = dict(floor=expected, scaled_budget=str(bound))
+        print(
+            "  depth 8  %-15s computed LLL budget in [%d,%d)"
+            % (name, bound // 1, bound // 1 + 1),
+            flush=True,
+        )
+    # Full-support variable counting versus the tangent-aware local lemma.
+    for r in (8, 9, 12, 18):
+        B = 2 * 3**r - 1
+        T = 4 * 3**r - 2
+        D = covering_dependency(r, "oriented")
+        # B>=2; (1-1/B)**(B-1)<=1/2, so its sufficient threshold
+        # (1-1/B)**(B-1)/(B*T) is <= 1/(2*B*T) < 25/(68*D).
+        require(50 * B * T > 68 * D, "full-scope variable threshold")
+
+    # Even girth 18 permits two disjoint half-depth-eight trees.
+    first_bin = (
+        2
+        * Fraction(50, 10000)
+        * covering_dependency(8, "oriented")
+        * root_bound(10, Fraction(1, 2), Fraction(1), 7, 10, independent=True)
+    )
+    require(170 < first_bin < 171, "girth-18 first rank interval")
+    return dict(palette_budgets=budgets, girth_18_first_bin_DP=str(first_bin))
+
+
+def calculate_row(case):
+    """Compute one root probability for the ordered reduction in the parent process."""
+    label, k, p, j, tick, threshold, refined, kind, independent, weight = case
+    prob = root_bound(
+        k, p, 1 - Fraction(tick, 10000), j, threshold, kind, refined, independent
+    )
+    return prob
+
+
+def routing_controls():
+    # A quartic square has a large conflict neighborhood despite both connectivity conditions.
+    _, n, incidences, _ = cages()[1]
+    es = sorted((set(incidences) - {(0, 14), (1, 13)}) | {(0, 13), (1, 14)})
+    adj = adjacency(n, es)
+    require(all(len(row) == 4 for row in adj), "square witness or short-cycle region")
+    require(girth(adj) == 4, "square witness or short-cycle region")
+    require(all(x < n // 2 <= y for x, y in es), "square witness is bipartite")
+    require(
+        all(len(adj[a] & adj[b]) <= 2 for a, b in combinations(range(n), 2)),
+        "square witness or short-cycle region",
+    )
+    i = es.index((0, 20))
+    require(len(conflicts(adj, es)[i]) == 23, "square witness or short-cycle region")
+    require(
+        any((adj[x] - {0}) & (adj[20] - {0}) for x in adj[0] - {20}),
+        "square witness or short-cycle region",
+    )
+    deletion_tests = 0
+    for removed in combinations(range(n), 3):
+        allowed = set(range(n)) - set(removed)
+        seen = {min(allowed)}
+        todo = list(seen)
+        while todo:
+            for w in (adj[todo.pop()] & allowed) - seen:
+                seen.add(w)
+                todo.append(w)
+        require(seen == allowed, "square witness or short-cycle region")
+        deletion_tests += 1
+    disjoint_pairs = 0
+    # Six unit augmentations between endpoint sets rule out any smaller cut
+    # with an edge on each side. Antiparallel capacities model an undirected edge.
+    for e, f in combinations(es, 2):
+        if not set(e).isdisjoint(f):
+            continue
+        disjoint_pairs += 1
+        cap = [dict.fromkeys(row, 1) for row in adj]
+        for _ in range(6):
+            parent = {v: -1 for v in e}
+            todo = deque(e)
+            target = None
+            while todo and target is None:
+                v = todo.popleft()
+                for w, num in cap[v].items():
+                    if num and w not in parent:
+                        parent[w] = v
+                        if w in f:
+                            target = w
+                            break
+                        todo.append(w)
+            require(target is not None, "square witness or short-cycle region")
+            while parent[target] >= 0:
+                v = parent[target]
+                cap[v][target] -= 1
+                cap[target][v] += 1
+                target = v
+
+    require(
+        deletion_tests == 2600 and disjoint_pairs == 1170,
+        "scope of the square connectivity checks",
+    )
+    # A triangle connected to a multicyclic region of large girth.
+    es = [(0, 1), (1, 2), (0, 2)]
+    end = 0
+    for w in range(3, 19):
+        es.append(edge(end, w))
+        end = w
+    free = 19
+    for cycle_length in (24, 26):
+        vertices = [end] + list(range(free, free + cycle_length - 1))
+        free += cycle_length - 1
+        es.extend(edge(vertices[i - 1], vertices[i]) for i in range(cycle_length))
+        end = vertices[cycle_length // 2]
+    adj = adjacency(free, es)
+    dirty = set()
+    for i, (a, b) in enumerate(es):
+        seen = {a, b}
+        queue = deque(((b, a, 0), (a, b, 0)))
+        while queue and i not in dirty:
+            u, v, level = queue.popleft()
+            if level == 10:
+                continue
+            for w in adj[v] - {u}:
+                if w in seen:
+                    dirty.add(i)
+                    break
+                seen.add(w)
+                queue.append((v, w, level + 1))
+    vertices = set().union(*(set(es[i]) for i in dirty))
+    require(3 <= len(dirty) < len(es), "square witness or short-cycle region")
+    require(
+        len([e for e in es if set(e) <= vertices]) == len(vertices),
+        "square witness or short-cycle region",
+    )
+    v0 = min(vertices)
+    seen = {v0}
+    todo = [v0]
+    while todo:
+        for w in (adj[todo.pop()] & vertices) - seen:
+            seen.add(w)
+            todo.append(w)
+    require(seen == vertices, "square witness or short-cycle region")
+    require(
+        greedy_coloring(conflicts(adj, es), dirty) <= 10,
+        "square witness or short-cycle region",
+    )
+    print(
+        "  quartic square of conflict degree 23 and mixed short/long-cycle fixture passed",
+        flush=True,
+    )
+
+    return dict(
+        square_site=[0, 20],
+        conflict_degree=23,
+        physical_vertices=n,
+        triple_deletions=deletion_tests,
+        disjoint_edge_flows=disjoint_pairs,
+        flow_value=6,
+        dirty_edges_in_triangle_fixture=len(dirty),
+    )
+
+
+def forest_and_density_checks():
+    """Adversarial all-girth energy bounds and high-girth induced diamonds."""
+    family = cages()
+    blow = sorted(
+        {
+            edge(2 * i + a, 2 * ((i + 1) % 5) + b)
+            for i, a, b in product(range(5), range(2), range(2))
+        }
+    )
+    family.append(("blowup", 10, blow, 4))
+    for multi in (False, True):
+        n, es = quartic_block_graph(multi)
+        family.append(("obstruction", n, es, 4))
+    for n in (28, 60, 100):
+        rng = random.Random(1705 + n)
+        simple = {edge(i, (i + 1) % n) for i in range(n)}
+        while True:
+            order = rng.sample(range(n), n)
+            other = {edge(order[i - 1], order[i]) for i in range(n)}
+            if simple.isdisjoint(other):
+                break
+        family.append(("random", n, simple | other, 3))
+    rng = random.Random(1933)
+    density_examples = 0
+    for _, n, es, g in family:
+        es = sorted(es)
+        adj = adjacency(n, es)
+        J = conflicts(adj, es)
+        inc = [{i for i, e in enumerate(es) if v in e} for v in range(n)]
+        if g >= 5:
+            for factor in factors_and_tails(n, es)[0]:
+                ten_core = core(J, factor, 10)
+                require(ten_core == factor and ten_core, "nonempty two-factor core")
+                loads = [len(row & ten_core) for row in inc]
+                internal = sum(
+                    min(loads[es[i][0]], loads[es[i][1]]) >= 2 for i in ten_core
+                )
+                require(
+                    max(loads) <= 3 and 5 * internal >= len(ten_core),
+                    "internal edge density",
+                )
+                density_examples += 1
+        for trial in range(10):
+            if trial % 2:
+                S = {i for i in range(len(es)) if rng.randrange(10) < 7}
+            else:
+                free = set(range(n))
+                S = set()
+                for center in rng.sample(range(n), n):
+                    leaves = adj[center] & free
+                    if center in free and leaves:
+                        S.update(i for i in inc[center] if set(es[i]) <= free)
+                        free -= leaves | {center}
+            d = [len(row & S) for row in inc]
+            sumdeg = sum(len(J[i] & S) for i in S)
+            energy = sum((len(adj[v]) - 1) * d[v] * d[v] for v in range(n)) - sum(
+                (d[u] - d[v]) ** 2 for u, v in es
+            )
+            weights = sum(
+                3 * (d[es[i][0]] + d[es[i][1]]) - (d[es[i][0]] - d[es[i][1]]) ** 2
+                for i in S
+            )
+            require(
+                sumdeg <= energy <= weights,
+                "degree energy, star forest or induced diamond",
+            )
+            if g >= 5:
+                require(
+                    sumdeg == energy, "degree energy, star forest or induced diamond"
+                )
+            if trial % 2 == 0:
+                require(
+                    weights <= 8 * len(S) and not core(J, S, 9),
+                    "degree energy, star forest or induced diamond",
+                )
+            if g >= 7:
+                for i in S:
+                    u, v = es[i]
+                    near = J[i] & S
+                    if min(d[u], d[v]) < 2 or len(near) < 10:
+                        continue
+                    left = (inc[u] & S) - {i}
+                    right = (inc[v] & S) - {i}
+                    outer = near - left - right
+                    require(
+                        (
+                            any(
+                                (w in J[a]) != (w in J[b])
+                                for a, b, w in product(left, right, outer)
+                            )
+                        ),
+                        "degree energy, star forest or induced diamond",
+                    )
+    # Two base K4s, three leaf layers, paired centers in different base K4s.
+    n = 32
+    es = [(i, 8 + 8 * t + i) for i in range(8) for t in range(3)]
+    S = set(range(len(es)))
+    es += [(i, 4 + i) for i in range(4)]
+    for t, h in product(range(3), (0, 4)):
+        es.extend(
+            (8 + 8 * t + a, 8 + 8 * t + b) for a, b in combinations(range(h, h + 4), 2)
+        )
+    adj = adjacency(n, es)
+    require(
+        all(len(row) == 4 for row in adj),
+        "degree energy, star forest or induced diamond",
+    )
+    J = conflicts(adj, es)
+    require(
+        all(len(J[i] & S) == 8 for i in S),
+        "degree energy, star forest or induced diamond",
+    )
+    require(greedy_coloring(J, S) <= 8, "degree energy, star forest or induced diamond")
+    print(
+        "  star forests, degree energies, local diamonds and an 8-regular core passed",
+        flush=True,
+    )
+
+    require(density_examples > 0, "positive density controls")
+    return dict(
+        star_fixture_vertices=n,
+        star_fixture_sites=len(S),
+        regular_conflict_degree=8,
+        positive_minimum_ten_examples=density_examples,
+    )
+
+
+def edge_certificates():
+    specs = [
+        (
+            "20 colors, girth 19",
+            8,
+            "oriented",
+            218973,
+            [(10, Fraction(1, 2), 12, 0, [0, 50, 100, 200], 2)],
+        ),
+        (
+            "19 colors, girth 25",
+            11,
+            "oriented",
+            963337,
+            [
+                (9, Fraction(4763, 10000), 10, 9, [0, 4, 8, 13, 20, 30, 44, 64, 90], 1),
+                (
+                    10,
+                    Fraction(5237, 10000),
+                    11,
+                    8,
+                    [0, 4, 8, 13, 20, 30, 44, 64, 90],
+                    1,
+                ),
+            ],
+        ),
+        (
+            "18 colors, girth 37",
+            17,
+            "oriented",
+            809372,
+            [
+                (8, Fraction(449, 1000), 9, 0, [0, 5, 10, 30, 80], 1),
+                (10, Fraction(551, 1000), 11, 0, [0, 5, 10, 30, 80], 1),
+            ],
+        ),
+        (
+            "factor, girth 47",
+            22,
+            "factor",
+            501032,
+            [(5, Fraction(1, 2), 6, 0, [0], 2)],
+        ),
+        (
+            "injective good root at any girth",
+            9,
+            "disjoint",
+            1,
+            [(10, Fraction(1, 2), 10, 0, [0], 2)],
+        ),
+    ]
+    cases = []
+    for label, j, kind, limit, classes in specs:
+        for k, p, threshold, refined, ticks, mult in classes:
+            for i, tick in enumerate(ticks):
+                last = i + 1 == len(ticks)
+                weight = mult * (
+                    Fraction(1) if last else Fraction(ticks[i + 1] - tick, 10000)
+                )
+                cases.append(
+                    (
+                        label,
+                        k,
+                        p,
+                        j,
+                        tick,
+                        threshold if last else k,
+                        refined,
+                        "oriented" if kind == "disjoint" else kind,
+                        kind == "disjoint",
+                        weight,
+                    )
+                )
+
+    require(len(cases) == 34, "rank and palette summand count")
+    print("Recomputing 34 exact rational edge-root bounds", flush=True)
+    probabilities = defaultdict(Fraction)
+    summands = []
+    with ProcessPoolExecutor(max_workers=4) as pool:
+        for case, probability in zip(cases, pool.map(calculate_row, cases)):
+            label, k, p, j, tick, threshold, refined, kind, disjoint, weight = case
+            require(probability > 0 and weight > 0, (label, k, tick))
+            probabilities[label] += weight * probability
+            summands.append(
+                dict(
+                    conclusion=label,
+                    k=k,
+                    marginal=str(p),
+                    height=j,
+                    cutoff=str(Fraction(tick, 10000)),
+                    threshold=threshold,
+                    refined_layers=refined,
+                    independent_halves=disjoint or kind == "factor",
+                    mixture_weight=str(weight),
+                    root_probability_upper=str(probability),
+                )
+            )
+    certificates = []
+    for label, j, kind, expected, classes in specs:
+        dependency = covering_dependency(j + 1, kind)
+        budget = Fraction(68, 25) * dependency * probabilities[label]
+        rounded = ceil_div(budget.numerator * 10**6, budget.denominator)
+        require(0 < budget < 1 and rounded == expected, (label, rounded, expected))
+        print("  %s: (68/25) D P <= %d/1000000" % (label, rounded), flush=True)
+        certificates.append(
+            dict(
+                conclusion=label,
+                half_depth=j + 1,
+                dependency_including_self=dependency,
+                event_probability_upper=str(probabilities[label]),
+                scaled_budget=str(budget),
+                millionths_rounded_up=rounded,
+            )
+        )
+    return dict(certificates=certificates, rational_root_bounds=summands)
+
+
 def main():
-    if not __debug__:
-        raise SystemExit("Run with Python assertions enabled.")
-    print("Exact local geometry and finite controls", flush=True)
+    print("Factor neighborhoods, odd cycles and vertex-rooted degeneracy", flush=True)
     census = local_census()
     plane = test_controls()
     components, tree_mean = controls_residual()
     test_messages()
     check_first_layer()
-    print("Outward-rounded rational certificates", flush=True)
-    summary = dict(certificates=certified_rows(), point_mass_denominator=Q,
-                   factor_neighborhoods=census, ten_color_tree_expected_saving=tree_mean,
-                   projective_plane=plane, odd_cycle_slide_components_V_E_F2=components)
-    summary_file = Path(__file__).with_name("verification_summary.json")
-    summary_file.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    degeneracy = degeneracy_certificates()
+    print("Edge-rooted and arbitrary-girth controls", flush=True)
+    forest_pattern_checks()
+    small_obstructions()
+    fixture_checks()
+    exact_tree_loads()
+    square = routing_controls()
+    energy = forest_and_density_checks()
+    screens = model_screens()
+    edge_results = edge_certificates()
+    summary = dict(
+        point_mass_denominator=Q,
+        edge_rooted=edge_results,
+        certificates=degeneracy,
+        factor_neighborhoods=census,
+        ten_color_tree_expected_saving=tree_mean,
+        projective_plane=plane,
+        odd_cycle_slide_components_V_E_F2=components,
+        method_comparisons=screens,
+        short_cycle_controls=square,
+        energy_controls=energy,
+    )
+    path = Path(__file__).with_name("verification_summary.json")
+    path.write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
     print("PASS", flush=True)
 
 
